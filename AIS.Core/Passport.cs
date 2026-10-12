@@ -11,7 +11,7 @@ public class Passport : IDomainObject
     /// <summary>
     /// Уникальный идентификатор объекта в базе данных.
     /// </summary>
-    public int ID { get; set; }
+    public int? ID { get; set; }
 
     /// <summary>
     /// Тип документа (чаще всего, "P" для паспорта).
