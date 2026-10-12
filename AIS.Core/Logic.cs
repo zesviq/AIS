@@ -94,7 +94,12 @@ public class Logic {
         Passport passport = new Passport();
 
         // Разбор первой строки MRZ
-        passport.Type = mrz1.Substring(0, 2).Replace("<", "");
+        passport_type_string = mrz1.Substring(0, 2).Replace("<", "");
+
+        passport.Type = DocumentTypesByCode.ContainsKey(passport_type_string) 
+            ? DocumentTypesByCode[passport_type_string] 
+            : throw new ArgumentException($"Unknown document type code: {passport_type_string}");
+
         passport.IssuingAuthority = mrz1.Substring(2, 3);
         
         passport.Surname = mrz1.Substring(5, mrz1.IndexOf("<<") - 5).Replace("<", " ");

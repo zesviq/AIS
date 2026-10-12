@@ -17,7 +17,7 @@ public class Passport : IDomainObject
     /// Тип документа (чаще всего, "P" для паспорта).
     /// По спецификации TD: Document Type. MRZ1: 1-2 симв.
     /// </summary>
-    public string Type { get; set; }
+    public DocumentType Type { get; set; }
 
     /// <summary>
     /// Код страны или организации, выдавшей паспорт (например, "RUS" для России).
@@ -91,7 +91,7 @@ public class Passport : IDomainObject
     /// </summary>
     public Passport()
     {
-        Type = string.Empty;
+        Type = DocumentType.NationalPassport;
         IssuingAuthority = string.Empty;
         Surname = string.Empty;
         GivenNames = string.Empty;
@@ -100,6 +100,9 @@ public class Passport : IDomainObject
         Sex = string.Empty;
         PlaceOfBirth = string.Empty;
         PersonalNumber = string.Empty;
+        DateOfIssue = DateTime.MinValue;
+        ExpiryDate = DateTime.MinValue;
+        DateOfBirth = DateTime.MinValue;
     }
 
     /// <summary>

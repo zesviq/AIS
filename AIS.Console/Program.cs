@@ -10,29 +10,33 @@ Console.WriteLine("""
     5. Выйти
 """);
 
-while (true)
-{
-    Console.Write("Введите номер действия: ");
-    var input = Console.ReadLine();
+Passport passport = Logic.ParseMRZ_TD3(@"PPUTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<", "L898902C36UTO7408122F3404159ZE184226B<<<<<16");
 
-    // switch (input)
-    // {
-    //     case "1":
-    //         CreatePassport();
-    //         break;
-    //     case "2":
-    //         ListPassports();
-    //         break;
-    //     case "3":
-    //         GetPassportById();
-    //         break;
-    //     case "4":
-    //         DeletePassportById();
-    //         break;
-    //     case "5":
-    //         return;
-    //     default:
-    //         Console.WriteLine("Неверный ввод. Пожалуйста, попробуйте снова.");
-    //         break;
-    // }
-}
+Console.WriteLine($"Тип документа: {DocumentTypes.DocumentTypesToText[passport.Type]}");
+
+// while (true)
+// {
+//     Console.Write("Введите номер действия: ");
+//     var input = Console.ReadLine();
+
+//     // switch (input)
+//     // {
+//     //     case "1":
+//     //         CreatePassport();
+//     //         break;
+//     //     case "2":
+//     //         ListPassports();
+//     //         break;
+//     //     case "3":
+//     //         GetPassportById();
+//     //         break;
+//     //     case "4":
+//     //         DeletePassportById();
+//     //         break;
+//     //     case "5":
+//     //         return;
+//     //     default:
+//     //         Console.WriteLine("Неверный ввод. Пожалуйста, попробуйте снова.");
+//     //         break;
+//     // }
+// }
