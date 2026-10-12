@@ -1,9 +1,38 @@
 ﻿using AIS.Core;
 
-Console.WriteLine("Hello, World!");
+Console.WriteLine("""
+    Добро пожаловать в систему управления паспортами!
+    Выберите действие:
+    1. Создать паспорт
+    2. Получить список паспортов
+    3. Получить паспорт по ID
+    4. Удалить паспорт по ID
+    5. Выйти
+""");
 
-string testPassport = "P<RUSRUSAK<<ILYA<<<<<<<<<<<<<<<<<<<<<<<<<<<<\n1234567897RUS0709048M2908270<<<<<<<<<<<<<<00";
-string[] mrzLines = testPassport.Split('\n');
+while (true)
+{
+    Console.Write("Введите номер действия: ");
+    var input = Console.ReadLine();
 
-Passport passport = Passport.ParseMRZ_TD3(mrzLines[0], mrzLines[1]);
-Console.WriteLine($"Type: {passport.Type}");
+    // switch (input)
+    // {
+    //     case "1":
+    //         CreatePassport();
+    //         break;
+    //     case "2":
+    //         ListPassports();
+    //         break;
+    //     case "3":
+    //         GetPassportById();
+    //         break;
+    //     case "4":
+    //         DeletePassportById();
+    //         break;
+    //     case "5":
+    //         return;
+    //     default:
+    //         Console.WriteLine("Неверный ввод. Пожалуйста, попробуйте снова.");
+    //         break;
+    // }
+}
