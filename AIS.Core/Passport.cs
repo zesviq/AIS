@@ -85,4 +85,61 @@ public class Passport : IDomainObject
     /// По спецификации TD: Date of Birth. MRZ2: 14-19
     /// </summary>
     public DateTime DateOfBirth { get; set; }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса Passport с пустыми значениями для всех свойств.
+    /// </summary>
+    public Passport()
+    {
+        Type = string.Empty;
+        IssuingAuthority = string.Empty;
+        Surname = string.Empty;
+        GivenNames = string.Empty;
+        PassportNumber = string.Empty;
+        Nationality = string.Empty;
+        Sex = string.Empty;
+        PlaceOfBirth = string.Empty;
+        PersonalNumber = string.Empty;
+    }
+
+    /// <summary>
+    /// Инициализирует новый экземпляр класса Passport с указанными значениями для всех свойств.
+    /// </summary>
+    /// <param name="type">Тип паспорта (документа)</param>
+    /// <param name="issuingAuthority">Орган, выдавший паспорт</param>
+    /// <param name="surname">Фамилия владельца паспорта</param>
+    /// <param name="givenNames">Имена владельца паспорта</param>
+    /// <param name="passportNumber">Номер паспорта</param>
+    /// <param name="nationality">Национальность владельца паспорта</param>
+    /// <param name="sex">Пол владельца паспорта</param>
+    /// <param name="dateOfBirth">Дата рождения владельца паспорта</param>
+    /// <param name="expiryDate">Дата истечения срока действия паспорта</param>
+    /// <param name="personalNumber">Личный номер владельца паспорта</param>
+    /// <param name="placeOfBirth">Место рождения владельца паспорта</param>
+    public Passport(
+        string type, 
+        string issuingAuthority, 
+        string surname, 
+        string givenNames, 
+        string passportNumber, 
+        string nationality, 
+        string sex, 
+        DateTime dateOfBirth, 
+        DateTime expiryDate, 
+        string personalNumber = "", 
+        string placeOfBirth = ""
+        )
+    {
+        Type = type;
+        IssuingAuthority = issuingAuthority;
+        Surname = surname;
+        GivenNames = givenNames;
+        PassportNumber = passportNumber;
+        Nationality = nationality;
+        Sex = sex;
+        DateOfBirth = dateOfBirth;
+        ExpiryDate = expiryDate;
+        PersonalNumber = personalNumber;
+        PlaceOfBirth = placeOfBirth;
+    }
 }

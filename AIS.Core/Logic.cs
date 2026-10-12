@@ -138,7 +138,7 @@ public class Logic {
     /// Вычисляет контрольную цифру для заданного значения в MRZ.
     /// </summary>
     /// <param name="value">Строка, для которой нужно вычислить контрольную цифру.</param>
-    /// <returns>Контрольная цифра (0-9).</
+    /// <returns>Контрольная цифра (0-9).</returns>
     public static int CalculateCheckDigit(string value)
     {
         int[] weights = [7, 3, 1];
@@ -161,5 +161,16 @@ public class Logic {
         }
 
         return sum % 10;
+    }
+
+    /// <summary>
+    /// Группирует паспорта по национальности.
+    /// </summary>
+    /// <returns>Словарь, где ключ - национальность, а значение - список паспортов с этой национальностью.</returns>
+    public Dictionary<string, List<Passport>> GroupPassportsByNationality()
+    {
+        return passports
+            .GroupBy(p => p.Nationality)
+            .ToDictionary(g => g.Key, g => g.ToList());
     }
 }
