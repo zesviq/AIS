@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AIS.Console/AIS.Console.csproj" />
+  <Project Path="AIS.Core/AIS.Core.csproj" />
+  <Project Path="AIS.DataAccessLayer/AIS.DataAccessLayer.csproj" />
+  <Project Path="AIS.WinForms/AIS.WinForms.csproj" />
+</Solution>
