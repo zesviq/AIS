@@ -1,6 +1,6 @@
 namespace AIS.Core;
 
-class DocumentTypes
+public class DocumentTypes
 {
     /// <summary>
     /// Перечисление типов документов, которые могут быть выданы в системе управления паспортами.
