@@ -32,7 +32,7 @@ public partial class PassportWindow : Window
             return;
 
         // Костыль. Было добавлено не сразу. Чтобы не сломать совместимость, установлено как Today.
-        passport.DateOfIssue = DateTime.Today();
+        passport.DateOfIssue = DateTime.Today;
 
         AuthorityBox.Text = passport.IssuingAuthority ?? "";
         SurnameBox.Text = passport.Surname;
