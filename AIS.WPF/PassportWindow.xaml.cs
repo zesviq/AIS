@@ -31,6 +31,9 @@ public partial class PassportWindow : Window
         if (passport is null)
             return;
 
+        // Костыль. Было добавлено не сразу. Чтобы не сломать совместимость, установлено как Today.
+        passport.DateOfIssue = DateTime.Today();
+
         AuthorityBox.Text = passport.IssuingAuthority ?? "";
         SurnameBox.Text = passport.Surname;
         GivenNamesBox.Text = passport.GivenNames;

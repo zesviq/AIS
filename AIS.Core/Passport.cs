@@ -116,6 +116,7 @@ public class Passport : IDomainObject
     /// <param name="nationality">Национальность владельца паспорта</param>
     /// <param name="sex">Пол владельца паспорта</param>
     /// <param name="dateOfBirth">Дата рождения владельца паспорта</param>
+    /// <param name="dateOfIssue">Дата выдачи паспорта</param>
     /// <param name="expiryDate">Дата истечения срока действия паспорта</param>
     /// <param name="personalNumber">Личный номер владельца паспорта</param>
     /// <param name="placeOfBirth">Место рождения владельца паспорта</param>
@@ -128,7 +129,8 @@ public class Passport : IDomainObject
         string nationality, 
         string sex, 
         DateTime dateOfBirth, 
-        DateTime expiryDate, 
+        DateTime dateOfIssue,
+        DateTime expiryDate,
         string personalNumber = "", 
         string placeOfBirth = ""
         )
@@ -141,6 +143,7 @@ public class Passport : IDomainObject
         Nationality = nationality;
         Sex = sex;
         DateOfBirth = dateOfBirth;
+        DateOfIssue = dateOfIssue;
         ExpiryDate = expiryDate;
         PersonalNumber = personalNumber;
         PlaceOfBirth = placeOfBirth;
