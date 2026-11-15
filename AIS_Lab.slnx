@@ -2,5 +2,5 @@
   <Project Path="AIS.Console/AIS.Console.csproj" />
   <Project Path="AIS.Core/AIS.Core.csproj" />
   <Project Path="AIS.DataAccessLayer/AIS.DataAccessLayer.csproj" />
-  <Project Path="AIS.WinForms/AIS.WinForms.csproj" />
+  <Project Path="AIS.WPF/AIS.WPF.csproj" Id="602ad0f0-70b0-4b68-8370-248d1fb8e3cf" />
 </Solution>

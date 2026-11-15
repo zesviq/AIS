@@ -1,0 +1,166 @@
+using AIS.Core;
+using System.Collections.ObjectModel;
+using System.Windows;
+
+namespace AIS.Wpf;
+
+/// <summary>
+/// Главное окно приложения для просмотра и управления паспортами.
+/// Предоставляет операции создания, редактирования, удаления,
+/// импорта из MRZ и группировки паспортов по гражданству.
+/// </summary>
+public partial class MainWindow : Window
+{
+    /// <summary>
+    /// Экземпляр бизнес-логики AIS.Core, выполняющий операции с паспортами.
+    /// Используется один экземпляр на протяжении жизни главного окна.
+    /// </summary>
+    private readonly Logic _logic = new();
+
+    /// <summary>
+    /// Коллекция паспортов, отображаемая в таблице главного окна.
+    /// ObservableCollection уведомляет интерфейс об изменениях коллекции.
+    /// </summary>
+    public ObservableCollection<Passport> Passports { get; } = new();
+
+    /// <summary>
+    /// Инициализирует главное окно, устанавливает контекст данных
+    /// и загружает список паспортов из бизнес-логики.
+    /// </summary>
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = this;
+        RefreshPassports();
+    }
+
+    /// <summary>
+    /// Возвращает выбранный в таблице паспорт или null,
+    /// если пользователь не выбрал строку.
+    /// </summary>
+    private Passport? SelectedPassport => PassportsGrid.SelectedItem as Passport;
+
+    /// <summary>
+    /// Повторно загружает паспорта из Logic в коллекцию интерфейса
+    /// и обновляет строку состояния.
+    /// </summary>
+    private void RefreshPassports()
+    {
+        Passports.Clear();
+        foreach (var passport in _logic.GetPassports())
+            Passports.Add(passport);
+
+        StatusText.Text = $"Всего паспортов: {Passports.Count}";
+    }
+
+    /// <summary>
+    /// Открывает форму создания паспорта. Если пользователь сохраняет форму,
+    /// добавляет полученный объект через Logic и обновляет таблицу.
+    /// </summary>
+    private void Create_Click(object sender, RoutedEventArgs e)
+    {
+        var editor = new PassportWindow { Owner = this };
+        if (editor.ShowDialog() == true && editor.ResultPassport is not null)
+        {
+            _logic.CreatePassport(editor.ResultPassport);
+            RefreshPassports();
+        }
+    }
+
+    /// <summary>
+    /// Открывает форму редактирования выбранного паспорта.
+    /// При подтверждении заменяет данные паспорта через Logic.
+    /// </summary>
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = SelectedPassport;
+        if (selected?.Id is not int id)
+        {
+            MessageBox.Show("Сначала выберите паспорт.", "Нет выбора",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var editor = new PassportWindow(selected) { Owner = this };
+        if (editor.ShowDialog() == true && editor.ResultPassport is not null)
+        {
+            _logic.UpdatePassport(id, editor.ResultPassport);
+            RefreshPassports();
+        }
+    }
+
+    /// <summary>
+    /// Запрашивает подтверждение пользователя и удаляет выбранный паспорт
+    /// по его идентификатору через Logic.
+    /// </summary>
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = SelectedPassport;
+        if (selected?.Id is not int id)
+        {
+            MessageBox.Show("Сначала выберите паспорт.", "Нет выбора",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var answer = MessageBox.Show(
+            $"Удалить паспорт № {selected.PassportNumber}?",
+            "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Question);
+
+        if (answer == MessageBoxResult.Yes)
+        {
+            _logic.DeletePassport(id);
+            RefreshPassports();
+        }
+    }
+
+    /// <summary>
+    /// Открывает диалог ввода двух строк MRZ формата TD3,
+    /// разбирает их методом Logic.ParseMRZ_TD3 и добавляет полученный паспорт.
+    /// Показывает сообщение, если разбор MRZ завершается ошибкой.
+    /// </summary>
+    private void ImportMrz_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new MRZDialog { Owner = this };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var passport = Logic.ParseMRZ_TD3(dialog.MrzLine1, dialog.MrzLine2);
+            _logic.CreatePassport(passport);
+            RefreshPassports();
+            MessageBox.Show("Паспорт успешно распознан и добавлен.",
+                "Импорт MRZ", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Не удалось распознать MRZ:\n{ex.Message}",
+                "Ошибка MRZ", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    /// <summary>
+    /// Открывает отдельное окно со всеми паспортами, сгруппированными по гражданству.
+    /// </summary>
+    private void Group_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new GroupingWindow(_logic.GetPassports()) { Owner = this };
+        window.ShowDialog();
+    }
+
+    /// <summary>
+    /// Сбрасывает возможное представление с результатами группировки
+    /// и снова показывает полный список паспортов.
+    /// </summary>
+    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshPassports();
+ 
+    /// <summary>
+    /// Добавляет тестовые данные паспортов.
+    /// </summary>
+    private void TestPassports_Click(object sender, RoutedEventArgs e)
+    {
+        TestData.LoadPassports(_logic);
+        RefreshPassports();
+    }
+}

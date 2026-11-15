@@ -1,0 +1,21 @@
+<!--
+    Ресурсы WPF-приложения.
+    Определяет общие стили кнопок и текстовых полей, используемые окнами проекта.
+-->
+<Application x:Class="AIS.Wpf.App"
+
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="MinWidth" Value="90"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="3"/>
+        </Style>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,72 @@
+<!--
+    Разметка формы создания и редактирования паспорта.
+    Поля соответствуют свойствам модели AIS.Core.Passport.
+    Сохранение и проверка введённых значений выполняются в PassportWindow.xaml.cs.
+-->
+<Window x:Class="AIS.Wpf.PassportWindow"
+
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Данные паспорта" Height="720" Width="560"
+        MinHeight="620" WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <DockPanel Margin="14">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Сохранить" IsDefault="True" Click="Save_Click"/>
+            <Button Content="Отмена" IsCancel="True"/>
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="165"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Тип документа" VerticalAlignment="Center"/>
+                <ComboBox x:Name="TypeBox" Grid.Row="0" Grid.Column="1" Margin="3"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Орган выдачи (код)" VerticalAlignment="Center"/>
+                <TextBox x:Name="AuthorityBox" Grid.Row="1" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Фамилия" VerticalAlignment="Center"/>
+                <TextBox x:Name="SurnameBox" Grid.Row="2" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Имя / имена" VerticalAlignment="Center"/>
+                <TextBox x:Name="GivenNamesBox" Grid.Row="3" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Номер паспорта" VerticalAlignment="Center"/>
+                <TextBox x:Name="NumberBox" Grid.Row="4" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Гражданство (код)" VerticalAlignment="Center"/>
+                <TextBox x:Name="NationalityBox" Grid.Row="5" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="Пол (M/F/&lt;)" VerticalAlignment="Center"/>
+                <TextBox x:Name="SexBox" Grid.Row="6" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="7" Grid.Column="0" Text="Дата рождения" VerticalAlignment="Center"/>
+                <DatePicker x:Name="BirthPicker" Grid.Row="7" Grid.Column="1" Margin="3"/>
+
+                <TextBlock Grid.Row="8" Grid.Column="0" Text="Дата выдачи" VerticalAlignment="Center"/>
+                <DatePicker x:Name="IssuePicker" Grid.Row="8" Grid.Column="1" Margin="3"/>
+
+                <TextBlock Grid.Row="9" Grid.Column="0" Text="Действителен до" VerticalAlignment="Center"/>
+                <DatePicker x:Name="ExpiryPicker" Grid.Row="9" Grid.Column="1" Margin="3"/>
+
+                <TextBlock Grid.Row="10" Grid.Column="0" Text="Личный номер" VerticalAlignment="Center"/>
+                <TextBox x:Name="PersonalNumberBox" Grid.Row="10" Grid.Column="1"/>
+
+                <TextBlock Grid.Row="11" Grid.Column="0" Text="Место рождения" VerticalAlignment="Center"/>
+                <TextBox x:Name="PlaceOfBirthBox" Grid.Row="11" Grid.Column="1"/>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
