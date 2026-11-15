@@ -120,7 +120,7 @@ public class Passport : IDomainObject
     /// <param name="personalNumber">Личный номер владельца паспорта</param>
     /// <param name="placeOfBirth">Место рождения владельца паспорта</param>
     public Passport(
-        string type, 
+        DocumentTypes.DocumentType type, 
         string issuingAuthority, 
         string surname, 
         string givenNames, 
