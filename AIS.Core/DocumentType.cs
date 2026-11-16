@@ -18,7 +18,6 @@ public class DocumentTypes
         MilitaryPassport
     }
 
-
     /// <summary>
     /// Класс, предоставляющий описание типов документов, используемых в MRZ (Machine Readable Zone).
     /// </summary>

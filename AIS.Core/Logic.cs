@@ -6,11 +6,13 @@ public class Logic {
     /// Список паспортов, хранящийся в памяти. В будущем будет заменен на базу данных.
     /// </summary>
     private List<Passport> passports = new List<Passport>();
+    private List<Visa> visas = new List<Visa>();
 
     /// <summary>
     /// Уникальный идентификатор для нового паспорта. В будущем будет заменен на автоинкремент в базе данных.
     /// </summary>
-    private int nextId = 0;
+    private int nextPassportId = 0;
+    private int nextVisaId = 0;
 
     /// <summary>
     /// Возвращает список всех паспортов, хранящихся в памяти. В будущем будет заменен на запрос к базе данных.
@@ -38,9 +40,9 @@ public class Logic {
     /// <returns></returns>
     public Passport CreatePassport(Passport passport)
     {
-        passport.Id = nextId;
+        passport.Id = nextPassportId;
         passports.Add(passport);
-        nextId++;
+        nextPassportId++;
         return passport;
     }
 
@@ -177,5 +179,75 @@ public class Logic {
         return passports
             .GroupBy(p => p.Nationality)
             .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    // Работа с визами
+
+    /// <summary>
+    /// Создает новую визу и добавляет её в список. ID визы будет присвоен автоматически.
+    /// </summary>
+    /// <param name="visa">Экземпляр визы</param>
+    /// <returns>Экземпляр визы с присвоенным ID</returns>
+    public Visa CreateVisa(Visa visa)
+    {
+        visa.Id = nextVisaId;
+        visas.Add(visa);
+        nextVisaId++;
+        return visa;
+    }
+
+    /// <summary>
+    /// Удаляет визу из списка по её уникальному идентификатору.
+    /// </summary>
+    /// <param name="visa_id">Уникальный идентификатор визы</param>
+    /// <returns>true, если виза найдена и удалена; иначе false</returns>
+    public bool DeleteVisa(int visa_id)
+    {
+        var visa = visas.FirstOrDefault(v => v.Id == visa_id);
+        if (visa != null)
+        {
+            visas.Remove(visa);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Обновляет визу в списке. Требует полностью нового объекта.
+    /// </summary>
+    /// <param name="visa_id">Уникальный идентификатор визы</param>
+    /// <param name="new_visa_state">Экземпляр визы, который будет вставлен заместо старого</param>
+    /// <returns>Экземпляр визы из списка со своим ID в случае, если он существует. Иначе null.</returns>
+    public Visa? UpdateVisa(int visa_id, Visa new_visa_state)
+    {
+        var index = visas.FindIndex(v => v.Id == visa_id);
+
+        if (index == -1)
+            return null;
+
+        new_visa_state.Id = visa_id;
+        visas[index] = new_visa_state;
+
+        return new_visa_state;
+    }
+
+    /// <summary>
+    /// Возвращает визу по её уникальному идентификатору.
+    /// </summary>
+    /// <param name="visa_id">Уникальный идентификатор визы</param>
+    /// <returns>Экземпляр визы или null, если не найден</returns>
+    public Visa? GetVisa(int visa_id)
+    {
+        return visas.FirstOrDefault(v => v.Id == visa_id);
+    }
+
+    /// <summary>
+    /// Возвращает список всех виз, привязанных к указанному паспорту.
+    /// </summary>
+    /// <param name="passport_id">Уникальный идентификатор паспорта</param>
+    /// <returns>Список виз для данного паспорта</returns>
+    public IReadOnlyList<Visa> GetVisas(int passport_id)
+    {
+        return visas.Where(v => v.PassportId == passport_id).ToList();
     }
 }
