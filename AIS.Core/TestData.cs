@@ -127,4 +127,102 @@ public class TestData
         }
 
     }
+
+    public static void LoadVisasForTestPassports(Logic _logic)
+    {
+        List<Visa> testVisas = new List<Visa>
+        {
+            // --- Ivanov Alexey (RUS, id=0) — 3 визы ---
+            new Visa(0, "DEU", VisaType.Tourist, VisaStatus.Active, "DE-2024-001", new DateTime(2024, 3, 1), new DateTime(2024, 3, 1), new DateTime(2024, 9, 1)),
+            new Visa(0, "FRA", VisaType.Business, VisaStatus.Active, "FR-2024-002", new DateTime(2024, 4, 10), new DateTime(2024, 4, 15), new DateTime(2024, 10, 15)),
+            new Visa(0, "ITA", VisaType.Tourist, VisaStatus.Expired, "IT-2022-003", new DateTime(2022, 6, 1), new DateTime(2022, 6, 1), new DateTime(2022, 8, 30)),
+
+            // --- Smirnova Elena (RUS, id=1) — 2 визы ---
+            new Visa(1, "ESP", VisaType.Tourist, VisaStatus.Active, "ES-2024-004", new DateTime(2024, 2, 20), new DateTime(2024, 5, 1), new DateTime(2024, 11, 1)),
+            new Visa(1, "GRC", VisaType.Tourist, VisaStatus.Active, "GR-2024-005", new DateTime(2024, 5, 5), new DateTime(2024, 6, 1), new DateTime(2024, 9, 1)),
+
+            // --- Sokolov Dmitry (RUS, дипломатический, id=2) — 3 визы ---
+            new Visa(2, "CHN", VisaType.Diplomatic, VisaStatus.Active, "CN-2024-006", new DateTime(2024, 1, 15), new DateTime(2024, 2, 1), new DateTime(2025, 2, 1)),
+            new Visa(2, "IND", VisaType.Diplomatic, VisaStatus.Active, "IN-2024-007", new DateTime(2024, 3, 20), new DateTime(2024, 4, 1), new DateTime(2025, 4, 1)),
+            new Visa(2, "BRA", VisaType.Diplomatic, VisaStatus.Cancelled, "BR-2023-008", new DateTime(2023, 7, 1), new DateTime(2023, 8, 1), new DateTime(2024, 8, 1)),
+
+            // --- Kuznetsova Anna (RUS, id=3) — 2 визы ---
+            new Visa(3, "TUR", VisaType.Tourist, VisaStatus.Active, "TR-2024-009", new DateTime(2024, 4, 1), new DateTime(2024, 5, 1), new DateTime(2024, 8, 1)),
+            new Visa(3, "EGY", VisaType.Tourist, VisaStatus.Active, "EG-2024-010", new DateTime(2024, 6, 10), new DateTime(2024, 7, 1), new DateTime(2024, 10, 1)),
+
+            // --- Popov Sergey (RUS, ЛБГ, id=4) — 2 визы ---
+            new Visa(4, "POL", VisaType.Transit, VisaStatus.Active, "PL-2024-011", new DateTime(2024, 2, 1), new DateTime(2024, 2, 10), new DateTime(2024, 3, 10)),
+            new Visa(4, "CZE", VisaType.Transit, VisaStatus.Expired, "CZ-2023-012", new DateTime(2023, 5, 1), new DateTime(2023, 5, 15), new DateTime(2023, 6, 15)),
+
+            // --- Kovalenko Maxim (BLR, id=5) — 2 визы ---
+            new Visa(5, "LTU", VisaType.Business, VisaStatus.Active, "LT-2024-013", new DateTime(2024, 3, 15), new DateTime(2024, 4, 1), new DateTime(2024, 12, 1)),
+            new Visa(5, "LVA", VisaType.Tourist, VisaStatus.Active, "LV-2024-014", new DateTime(2024, 4, 5), new DateTime(2024, 5, 1), new DateTime(2024, 9, 1)),
+
+            // --- Nurlanov Arman (KAZ, id=6) — 2 визы ---
+            new Visa(6, "KGZ", VisaType.Business, VisaStatus.Active, "KG-2024-015", new DateTime(2024, 1, 20), new DateTime(2024, 2, 1), new DateTime(2024, 12, 1)),
+            new Visa(6, "UZB", VisaType.Tourist, VisaStatus.Active, "UZ-2024-016", new DateTime(2024, 3, 10), new DateTime(2024, 4, 1), new DateTime(2024, 10, 1)),
+
+            // --- Morozova Olga (RUS, id=7) — 3 визы ---
+            new Visa(7, "THA", VisaType.Tourist, VisaStatus.Active, "TH-2024-017", new DateTime(2024, 1, 5), new DateTime(2024, 2, 1), new DateTime(2024, 5, 1)),
+            new Visa(7, "VNM", VisaType.Tourist, VisaStatus.Active, "VN-2024-018", new DateTime(2024, 2, 15), new DateTime(2024, 3, 1), new DateTime(2024, 6, 1)),
+            new Visa(7, "IDN", VisaType.Tourist, VisaStatus.Expired, "ID-2023-019", new DateTime(2023, 8, 1), new DateTime(2023, 9, 1), new DateTime(2023, 12, 1)),
+
+            // --- Mueller Lukas (DEU, id=8) — 2 визы ---
+            new Visa(8, "USA", VisaType.Business, VisaStatus.Active, "US-2024-020", new DateTime(2024, 2, 1), new DateTime(2024, 3, 1), new DateTime(2025, 3, 1)),
+            new Visa(8, "CAN", VisaType.Business, VisaStatus.Active, "CA-2024-021", new DateTime(2024, 4, 15), new DateTime(2024, 5, 1), new DateTime(2025, 5, 1)),
+
+            // --- Dubois Camille (FRA, id=9) — 2 визы ---
+            new Visa(9, "GBR", VisaType.Student, VisaStatus.Active, "GB-2024-022", new DateTime(2024, 1, 10), new DateTime(2024, 9, 1), new DateTime(2025, 6, 30)),
+            new Visa(9, "IRL", VisaType.Tourist, VisaStatus.Active, "IE-2024-023", new DateTime(2024, 5, 20), new DateTime(2024, 6, 1), new DateTime(2024, 9, 1)),
+
+            // --- Volkov Artem (RUS, id=10) — 3 визы ---
+            new Visa(10, "SRB", VisaType.Tourist, VisaStatus.Active, "RS-2024-024", new DateTime(2024, 3, 1), new DateTime(2024, 4, 1), new DateTime(2024, 8, 1)),
+            new Visa(10, "MNE", VisaType.Tourist, VisaStatus.Active, "ME-2024-025", new DateTime(2024, 5, 1), new DateTime(2024, 6, 1), new DateTime(2024, 9, 1)),
+            new Visa(10, "BIH", VisaType.Tourist, VisaStatus.Cancelled, "BA-2024-026", new DateTime(2024, 2, 1), new DateTime(2024, 3, 1), new DateTime(2024, 7, 1)),
+
+            // --- Lebedeva Maria (RUS, id=11) — 2 визы ---
+            new Visa(11, "FIN", VisaType.Family, VisaStatus.Active, "FI-2024-027", new DateTime(2024, 1, 15), new DateTime(2024, 2, 1), new DateTime(2024, 12, 1)),
+            new Visa(11, "SWE", VisaType.Family, VisaStatus.Active, "SE-2024-028", new DateTime(2024, 4, 1), new DateTime(2024, 5, 1), new DateTime(2024, 11, 1)),
+
+            // --- Smith John (USA, дипломатический, id=12) — 3 визы ---
+            new Visa(12, "RUS", VisaType.Diplomatic, VisaStatus.Active, "RU-2024-029", new DateTime(2024, 1, 1), new DateTime(2024, 2, 1), new DateTime(2025, 2, 1)),
+            new Visa(12, "CHN", VisaType.Diplomatic, VisaStatus.Active, "CN-2024-030", new DateTime(2024, 3, 1), new DateTime(2024, 4, 1), new DateTime(2025, 4, 1)),
+            new Visa(12, "JPN", VisaType.Diplomatic, VisaStatus.Active, "JP-2024-031", new DateTime(2024, 5, 1), new DateTime(2024, 6, 1), new DateTime(2025, 6, 1)),
+
+            // --- Taylor Emily (GBR, id=13) — 2 визы ---
+            new Visa(13, "AUS", VisaType.Work, VisaStatus.Active, "AU-2024-032", new DateTime(2024, 2, 1), new DateTime(2024, 3, 1), new DateTime(2026, 3, 1)),
+            new Visa(13, "NZL", VisaType.Tourist, VisaStatus.Active, "NZ-2024-033", new DateTime(2024, 6, 1), new DateTime(2024, 7, 1), new DateTime(2024, 10, 1)),
+
+            // --- Kozlov Nikita (RUS, id=14) — 2 визы ---
+            new Visa(14, "ARE", VisaType.Work, VisaStatus.Active, "AE-2024-034", new DateTime(2024, 1, 10), new DateTime(2024, 2, 1), new DateTime(2025, 2, 1)),
+            new Visa(14, "SAU", VisaType.Business, VisaStatus.Active, "SA-2024-035", new DateTime(2024, 3, 20), new DateTime(2024, 4, 1), new DateTime(2024, 10, 1)),
+
+            // --- Novikova Daria (RUS, id=15) — 3 визы ---
+            new Visa(15, "NOR", VisaType.Student, VisaStatus.Active, "NO-2024-036", new DateTime(2024, 1, 5), new DateTime(2024, 8, 1), new DateTime(2025, 6, 30)),
+            new Visa(15, "DNK", VisaType.Student, VisaStatus.Active, "DK-2024-037", new DateTime(2024, 2, 1), new DateTime(2024, 8, 1), new DateTime(2025, 6, 30)),
+            new Visa(15, "NLD", VisaType.Tourist, VisaStatus.Expired, "NL-2023-038", new DateTime(2023, 4, 1), new DateTime(2023, 5, 1), new DateTime(2023, 8, 1)),
+
+            // --- Petrosyan Tigran (ARM, служебный, id=16) — 2 визы ---
+            new Visa(16, "RUS", VisaType.Business, VisaStatus.Active, "RU-2024-039", new DateTime(2024, 2, 1), new DateTime(2024, 3, 1), new DateTime(2025, 3, 1)),
+            new Visa(16, "GEO", VisaType.Business, VisaStatus.Active, "GE-2024-040", new DateTime(2024, 4, 1), new DateTime(2024, 5, 1), new DateTime(2024, 11, 1)),
+
+            // --- Rossi Giulia (ITA, id=17) — 2 визы ---
+            new Visa(17, "CHE", VisaType.Work, VisaStatus.Active, "CH-2024-041", new DateTime(2024, 1, 20), new DateTime(2024, 2, 1), new DateTime(2026, 2, 1)),
+            new Visa(17, "AUT", VisaType.Tourist, VisaStatus.Active, "AT-2024-042", new DateTime(2024, 5, 1), new DateTime(2024, 6, 1), new DateTime(2024, 9, 1)),
+
+            // --- Egorov Pavel (RUS, id=18) — 3 визы ---
+            new Visa(18, "MEX", VisaType.Tourist, VisaStatus.Active, "MX-2024-043", new DateTime(2024, 2, 1), new DateTime(2024, 3, 1), new DateTime(2024, 6, 1)),
+            new Visa(18, "CUB", VisaType.Tourist, VisaStatus.Active, "CU-2024-044", new DateTime(2024, 3, 15), new DateTime(2024, 4, 1), new DateTime(2024, 7, 1)),
+            new Visa(18, "ARG", VisaType.Tourist, VisaStatus.Cancelled, "AR-2024-045", new DateTime(2024, 1, 10), new DateTime(2024, 2, 1), new DateTime(2024, 5, 1)),
+
+            // --- Zaitseva Victoria (RUS, id=19) — 2 визы ---
+            new Visa(19, "KOR", VisaType.Student, VisaStatus.Active, "KR-2024-046", new DateTime(2024, 1, 1), new DateTime(2024, 3, 1), new DateTime(2025, 3, 1)),
+            new Visa(19, "JPN", VisaType.Student, VisaStatus.Active, "JP-2024-047", new DateTime(2024, 4, 1), new DateTime(2024, 9, 1), new DateTime(2025, 9, 1))
+        };
+
+        foreach (var item in testVisas)
+        {
+            _logic.CreateVisa(item);
+        }
+    }
 }

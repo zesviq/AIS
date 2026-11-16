@@ -61,6 +61,7 @@ public class Visa
         VisaType visa_type,
         VisaStatus visa_status,
         string number,
+        DateTime issue_date,
         DateTime valid_from,
         DateTime valid_to
     )
@@ -70,6 +71,7 @@ public class Visa
         Type = visa_type;
         Status = visa_status;
         Number = number;
+        IssueDate = issue_date;
         ValidFrom = valid_from;
         ValidTo = valid_to;
     }
