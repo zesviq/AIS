@@ -85,8 +85,8 @@
                     <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="*"/>
                     <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="*"/>
                     <DataGridTextColumn Header="Выдана" Binding="{Binding IssueDate, StringFormat=d}" Width="95"/>
-                    <DataGridTextColumn Header="С" Binding="{Binding ValidFrom, StringFormat=d}" Width="95"/>
-                    <DataGridTextColumn Header="По" Binding="{Binding ValidTo, StringFormat=d}" Width="95"/>
+                    <DataGridTextColumn Header="Действ. С" Binding="{Binding ValidFrom, StringFormat=d}" Width="95"/>
+                    <DataGridTextColumn Header="Действ. По" Binding="{Binding ValidTo, StringFormat=d}" Width="95"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </DockPanel>

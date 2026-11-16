@@ -189,6 +189,7 @@ public partial class MainWindow : Window
     private void TestPassports_Click(object sender, RoutedEventArgs e)
     {
         TestData.LoadPassports(_logic);
+        TestData.LoadVisasForTestPassports(_logic);
         RefreshPassports();
     }
-}
+}   
