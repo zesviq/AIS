@@ -1,38 +1,31 @@
 using AIS.Core;
+using System.Collections.ObjectModel;
 using System.Windows;
 
 namespace AIS.Wpf;
 
 /// <summary>
-/// Окно создания и редактирования паспорта.
-/// При успешном сохранении предоставляет заполненный объект
-/// через свойство ResultPassport и возвращает DialogResult = true.
+/// Окно создания и редактирования паспорта и связанных с ним виз.
 /// </summary>
 public partial class PassportWindow : Window
 {
-    /// <summary>
-    /// Паспорт, сформированный после проверки введённых данных.
-    /// Если пользователь отменил операцию или данные не сохранены, значение равно null.
-    /// </summary>
     public Passport? ResultPassport { get; private set; }
+    public IReadOnlyList<Visa> ResultVisas { get; private set; } = [];
 
-    /// <summary>
-    /// Инициализирует форму и заполняет список типов документов.
-    /// Если передан существующий паспорт, переносит его значения в поля формы.
-    /// </summary>
-    /// <param name="passport">Паспорт для редактирования; null при создании нового.</param>
-    public PassportWindow(Passport? passport = null)
+    private readonly ObservableCollection<Visa> _visas = new();
+
+    public PassportWindow(Passport? passport = null, IEnumerable<Visa>? visas = null)
     {
         InitializeComponent();
-
         TypeBox.ItemsSource = Enum.GetValues<DocumentTypes.DocumentType>();
         TypeBox.SelectedItem = passport?.Type ?? DocumentTypes.DocumentType.NationalPassport;
+        VisasGrid.ItemsSource = _visas;
 
-        if (passport is null)
-            return;
+        if (visas is not null)
+            foreach (var visa in visas)
+                _visas.Add(CopyVisa(visa));
 
-        // Костыль. Было добавлено не сразу. Чтобы не сломать совместимость, установлено как Today.
-        passport.DateOfIssue = DateTime.Today;
+        if (passport is null) return;
 
         AuthorityBox.Text = passport.IssuingAuthority ?? "";
         SurnameBox.Text = passport.Surname;
@@ -47,19 +40,64 @@ public partial class PassportWindow : Window
         PlaceOfBirthBox.Text = passport.PlaceOfBirth ?? "";
     }
 
-    /// <summary>
-    /// Преобразует DateTime.MinValue в null для элемента DatePicker,
-    /// поскольку минимальная дата используется моделью как признак отсутствия значения.
-    /// </summary>
-    /// <param name="value">Дата из модели паспорта.</param>
-    /// <returns>Дата для DatePicker либо null, если дата не задана.</returns>
+    private static Visa CopyVisa(Visa visa) => new()
+    {
+        Id = visa.Id,
+        PassportId = visa.PassportId,
+        Country = visa.Country,
+        Type = visa.Type,
+        Number = visa.Number,
+        IssueDate = visa.IssueDate,
+        ValidFrom = visa.ValidFrom,
+        ValidTo = visa.ValidTo,
+        Status = visa.Status
+    };
+
     private static DateTime? ValidDate(DateTime value) =>
         value == DateTime.MinValue ? null : value;
 
-    /// <summary>
-    /// Проверяет обязательные поля, собирает объект Passport из значений формы
-    /// и закрывает диалог с положительным результатом.
-    /// </summary>
+    private void AddVisa_Click(object sender, RoutedEventArgs e)
+    {
+        var editor = new VisaWindow { Owner = this };
+        if (editor.ShowDialog() == true && editor.ResultVisa is not null)
+            _visas.Add(editor.ResultVisa);
+    }
+
+    private void EditVisa_Click(object sender, RoutedEventArgs e)
+    {
+        if (VisasGrid.SelectedItem is not Visa selected)
+        {
+            MessageBox.Show("Выберите визу для изменения.", "Нет выбора",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var editor = new VisaWindow(CopyVisa(selected)) { Owner = this };
+        if (editor.ShowDialog() == true && editor.ResultVisa is not null)
+        {
+            var updated = editor.ResultVisa;
+            updated.Id = selected.Id;
+            updated.PassportId = selected.PassportId;
+            var index = _visas.IndexOf(selected);
+            _visas[index] = updated;
+            VisasGrid.SelectedItem = updated;
+        }
+    }
+
+    private void DeleteVisa_Click(object sender, RoutedEventArgs e)
+    {
+        if (VisasGrid.SelectedItem is not Visa selected)
+        {
+            MessageBox.Show("Выберите визу для удаления.", "Нет выбора",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (MessageBox.Show($"Удалить визу № {selected.Number}?", "Подтверждение",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            _visas.Remove(selected);
+    }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(SurnameBox.Text) ||
@@ -94,15 +132,10 @@ public partial class PassportWindow : Window
             PlaceOfBirth = EmptyToNull(PlaceOfBirthBox.Text)
         };
 
+        ResultVisas = _visas.Select(CopyVisa).ToList();
         DialogResult = true;
     }
 
-    /// <summary>
-    /// Возвращает null для пустой или состоящей из пробелов строки,
-    /// в противном случае возвращает строку без пробелов по краям.
-    /// </summary>
-    /// <param name="value">Исходное текстовое значение.</param>
-    /// <returns>Очищенная строка либо null.</returns>
     private static string? EmptyToNull(string value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
