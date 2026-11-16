@@ -17,7 +17,7 @@
             <Button Content="Импорт MRZ" Click="ImportMrz_Click"/>
             <Button Content="Группировка по гражданству" Click="Group_Click"/>
             <Button Content="Обновить список" Click="Refresh_Click"/>
-            <Button Content="Добавить тестовые паспорта" Click="TestPassports_Click"/>
+            <Button Content="Добавить тестовые паспорта" Click="TestPassports_Click" Opacity="0.5"/>
         </StackPanel>
 
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom"
@@ -35,6 +35,7 @@
                 <DataGridTextColumn Header="Гражданство" Binding="{Binding Nationality}" Width="100"/>
                 <DataGridTextColumn Header="Пол" Binding="{Binding Sex}" Width="55"/>
                 <DataGridTextColumn Header="Дата рождения" Binding="{Binding DateOfBirth, StringFormat=d}" Width="120"/>
+                <DataGridTextColumn Header="Дата выдачи" Binding="{Binding DateOfIssue, StringFormat=d}" Width="120"/>
                 <DataGridTextColumn Header="Действителен до" Binding="{Binding ExpiryDate, StringFormat=d}" Width="120"/>
             </DataGrid.Columns>
         </DataGrid>
