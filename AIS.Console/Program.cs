@@ -224,7 +224,7 @@ class Program
 
         """);
 
-        Console.WriteLine("o - Изменить, d - Удалить, e - Выход");
+        Console.WriteLine("o - Изменить, d - Удалить, e - Выход, v - Работа с визами");
 
         string input = Console.ReadLine()?.ToLower() ?? "";
 
@@ -236,6 +236,10 @@ class Program
 
             case "d":
                 DeletePassport(selected_item);
+                break;
+
+            case "v":
+                VisaMenu(selected_item);
                 break;
 
             default:
@@ -615,6 +619,289 @@ class Program
                     break;
             }
         }
+    }
+
+    // Работа с визами
+
+    /// <summary>
+    /// Отображает список виз, привязанных к паспорту, и предоставляет
+    /// возможность добавить, открыть, изменить или удалить визу.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    static void VisaMenu(int passport_id)
+    {
+        while (true)
+        {
+            var passport = _logic.GetPassport(passport_id);
+
+            if (passport == null)
+            {
+                Console.WriteLine("Паспорт не найден.");
+                return;
+            }
+
+            var visas = _logic.GetVisas(passport_id);
+
+            Console.Clear();
+            Console.WriteLine($"Визиты паспорта {passport.Surname} {passport.GivenNames} (ID {passport_id}):\n");
+
+            if (visas.Count == 0)
+            {
+                Console.WriteLine("Виз нет.");
+            }
+            else
+            {
+                foreach (var visa in visas)
+                {
+                    Console.WriteLine(
+                        $"{visa.Id} - {visa.Country} / {VisaDisplay.TypeText(visa.Type)} / " +
+                        $"{VisaDisplay.StatusText(visa.Status)} / {visa.ValidFrom:d}–{visa.ValidTo:d}"
+                    );
+                }
+            }
+
+            Console.WriteLine("""
+
+            a - Добавить визу
+            o - Открыть визу по ID
+            e - Назад
+            """);
+
+            string input = Console.ReadLine()?.ToLower() ?? "";
+
+            switch (input)
+            {
+                case "a":
+                    CreateVisa(passport_id);
+                    break;
+
+                case "o":
+                    OpenVisa(passport_id, ReadInt("Введите ID визы: "));
+                    break;
+
+                case "e":
+                    return;
+
+                default:
+                    Console.WriteLine("Неизвестная команда.");
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Отображает подробную информацию о визе по аналогии с карточкой паспорта
+    /// и позволяет изменить или удалить её.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    /// <param name="visa_id">Идентификатор визы.</param>
+    static void OpenVisa(int passport_id, int visa_id)
+    {
+        var visa = _logic.GetVisa(visa_id);
+
+        if (visa == null || visa.PassportId != passport_id)
+        {
+            Console.WriteLine("Виза с таким ID не найдена у данного паспорта.");
+            return;
+        }
+
+        Console.WriteLine($"""
+
+        -------------------------------------------------------
+        ID: {visa.Id}
+        Страна: {visa.Country}
+        Тип: {VisaDisplay.TypeText(visa.Type)}
+        Номер: {visa.Number}
+        Статус: {VisaDisplay.StatusText(visa.Status)}
+        Дата выдачи: {(visa.IssueDate.HasValue ? visa.IssueDate.Value.ToString("d") : "—")}
+        Действует с: {visa.ValidFrom:d}
+        Действует по: {visa.ValidTo:d}
+        -------------------------------------------------------
+
+        """);
+
+        Console.WriteLine("o - Изменить, d - Удалить, e - Выход");
+
+        string input = Console.ReadLine()?.ToLower() ?? "";
+
+        switch (input)
+        {
+            case "o":
+                ModifyVisa(passport_id, visa_id);
+                break;
+
+            case "d":
+                DeleteVisa(passport_id, visa_id);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Запрашивает данные новой визы и добавляет её к паспорту.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    static void CreateVisa(int passport_id)
+    {
+        Console.WriteLine("\nСоздание визы. Для отмены введите пустой номер визы.\n");
+
+        string number = ReadString("Номер визы: ");
+
+        if (string.IsNullOrWhiteSpace(number))
+        {
+            Console.WriteLine("Создание отменено.");
+            return;
+        }
+
+        Visa visa = ReadVisa(passport_id, null, number);
+        var created = _logic.CreateVisa(visa);
+
+        Console.WriteLine($"\nВиза успешно создана. ID: {created.Id}");
+    }
+
+    /// <summary>
+    /// Изменяет существующую визу, сохраняя её идентификатор.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    /// <param name="visa_id">Идентификатор визы.</param>
+    static void ModifyVisa(int passport_id, int visa_id)
+    {
+        var oldVisa = _logic.GetVisa(visa_id);
+
+        if (oldVisa == null || oldVisa.PassportId != passport_id)
+        {
+            Console.WriteLine("Виза не найдена.");
+            return;
+        }
+
+        Visa updated = ReadVisa(passport_id, oldVisa);
+
+        var result = _logic.UpdateVisa(visa_id, updated);
+
+        if (result != null)
+            Console.WriteLine("Виза успешно обновлена.");
+        else
+            Console.WriteLine("Не удалось обновить визу.");
+    }
+
+    /// <summary>
+    /// Удаляет визу после подтверждения пользователем.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    /// <param name="visa_id">Идентификатор визы.</param>
+    static void DeleteVisa(int passport_id, int visa_id)
+    {
+        var visa = _logic.GetVisa(visa_id);
+
+        if (visa == null || visa.PassportId != passport_id)
+        {
+            Console.WriteLine("Виза не найдена.");
+            return;
+        }
+
+        Console.Write($"Удалить визу {visa.Number} ({visa.Country})? (y/n): ");
+
+        string input = Console.ReadLine()?.ToLower() ?? "";
+
+        if (input != "y")
+        {
+            Console.WriteLine("Удаление отменено.");
+            return;
+        }
+
+        bool result = _logic.DeleteVisa(visa_id);
+
+        Console.WriteLine(result ? "Виза удалена." : "Не удалось удалить визу.");
+    }
+
+    /// <summary>
+    /// Запрашивает у пользователя данные визы. При редактировании
+    /// старые значения предлагаются как значения по умолчанию.
+    /// </summary>
+    /// <param name="passport_id">Идентификатор паспорта.</param>
+    /// <param name="oldVisa">Существующая виза при редактировании.</param>
+    /// <param name="knownNumber">Заранее известный номер визы (при создании).</param>
+    /// <returns>Объект Visa с введёнными данными.</returns>
+    static Visa ReadVisa(int passport_id, Visa? oldVisa = null, string? knownNumber = null)
+    {
+        Console.WriteLine("Для сохранения старого значения нажмите Enter.\n");
+
+        string country = ReadString("Страна: ", oldVisa?.Country);
+
+        Console.WriteLine("Тип визы:");
+
+        foreach (var type in VisaDisplay.VisaTypeToText)
+        {
+            Console.WriteLine($"{(int)type.Key} - {type.Value}");
+        }
+
+        VisaType visaType;
+
+        while (true)
+        {
+            string typeInput = ReadString(
+                "Тип: ",
+                oldVisa != null ? ((int)oldVisa.Type!.Value).ToString() : "0"
+            );
+
+            if (int.TryParse(typeInput, out int typeValue) &&
+                Enum.IsDefined(typeof(VisaType), typeValue))
+            {
+                visaType = (VisaType)typeValue;
+                break;
+            }
+
+            Console.WriteLine("Некорректный тип визы.");
+        }
+
+        Console.WriteLine("Статус визы:");
+
+        foreach (var status in VisaDisplay.VisaStatusToText)
+        {
+            Console.WriteLine($"{(int)status.Key} - {status.Value}");
+        }
+
+        VisaStatus visaStatus;
+
+        while (true)
+        {
+            string statusInput = ReadString(
+                "Статус: ",
+                oldVisa != null ? ((int)oldVisa.Status).ToString() : "0"
+            );
+
+            if (int.TryParse(statusInput, out int statusValue) &&
+                Enum.IsDefined(typeof(VisaStatus), statusValue))
+            {
+                visaStatus = (VisaStatus)statusValue;
+                break;
+            }
+
+            Console.WriteLine("Некорректный статус визы.");
+        }
+
+        string number = knownNumber ?? ReadString("Номер визы: ", oldVisa?.Number);
+
+        DateTime issueDate = ReadDate(
+            "Выдана с (дд.мм.гггг): ",
+            oldVisa?.IssueDate
+        );
+
+        DateTime validFrom = ReadDate(
+            "Действует с (дд.мм.гггг): ",
+            oldVisa?.ValidFrom
+        );
+
+        DateTime validTo = ReadDate(
+            "Действует по (дд.мм.гггг): ",
+            oldVisa?.ValidTo
+        );
+
+        var visa = new Visa(passport_id, country, visaType, visaStatus, number, issueDate, validFrom, validTo);
+
+        return visa;
     }
 
     /// <summary>
