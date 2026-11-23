@@ -62,7 +62,9 @@ public partial class MainWindow : Window
         var editor = new PassportWindow { Owner = this };
         if (editor.ShowDialog() == true && editor.ResultPassport is not null)
         {
-            _logic.CreatePassport(editor.ResultPassport);
+            var created = _logic.CreatePassport(editor.ResultPassport);
+            if (created.Id is int passportId)
+                SaveVisas(passportId, [], editor.ResultVisas);
             RefreshPassports();
         }
     }
@@ -81,11 +83,37 @@ public partial class MainWindow : Window
             return;
         }
 
-        var editor = new PassportWindow(selected) { Owner = this };
+        var currentVisas = _logic.GetVisas(id);
+        var editor = new PassportWindow(selected, currentVisas) { Owner = this };
         if (editor.ShowDialog() == true && editor.ResultPassport is not null)
         {
             _logic.UpdatePassport(id, editor.ResultPassport);
+            SaveVisas(id, currentVisas, editor.ResultVisas);
             RefreshPassports();
+        }
+    }
+
+
+    /// <summary>
+    /// Синхронизирует визы паспорта с результатом формы редактирования:
+    /// добавляет новые, обновляет существующие и удаляет убранные из списка.
+    /// </summary>
+    private void SaveVisas(int passportId, IEnumerable<Visa> original, IEnumerable<Visa> edited)
+    {
+        var originalList = original.ToList();
+        var editedList = edited.ToList();
+        var editedIds = editedList.Where(v => v.Id.HasValue).Select(v => v.Id!.Value).ToHashSet();
+
+        foreach (var removed in originalList.Where(v => v.Id.HasValue && !editedIds.Contains(v.Id.Value)))
+            _logic.DeleteVisa(removed.Id!.Value);
+
+        foreach (var visa in editedList)
+        {
+            visa.PassportId = passportId;
+            if (visa.Id is int visaId)
+                _logic.UpdateVisa(visaId, visa);
+            else
+                _logic.CreateVisa(visa);
         }
     }
 
@@ -161,6 +189,7 @@ public partial class MainWindow : Window
     private void TestPassports_Click(object sender, RoutedEventArgs e)
     {
         TestData.LoadPassports(_logic);
+        TestData.LoadVisasForTestPassports(_logic);
         RefreshPassports();
     }
-}
+}   
