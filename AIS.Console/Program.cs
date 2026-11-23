@@ -32,7 +32,8 @@ class Program
             4. Изменить паспорт по ID
             5. Группировка по гражданству
             6. Удалить паспорт по ID
-            7. Выйти
+            7. Добавить тестовые паспорта
+            8. Выйти
             """);
     }
 
@@ -611,6 +612,10 @@ class Program
                     break;
 
                 case "7":
+                    LoadTestPassports();
+                    break;
+
+                case "8":
                     Console.WriteLine("Завершение программы.");
                     return;
 
@@ -619,6 +624,17 @@ class Program
                     break;
             }
         }
+    }
+
+
+    /// <summary>
+    /// Добавляет тестовые данные в программу
+    /// </summary>
+    static void LoadTestPassports()
+    {
+        TestData.LoadPassports(_logic);
+        TestData.LoadVisasForTestPassports(_logic);
+        Console.WriteLine("Готово.");
     }
 
     // Работа с визами
@@ -655,7 +671,7 @@ class Program
                 {
                     Console.WriteLine(
                         $"{visa.Id} - {visa.Country} / {VisaDisplay.TypeText(visa.Type)} / " +
-                        $"{VisaDisplay.StatusText(visa.Status)} / {visa.ValidFrom:d}–{visa.ValidTo:d}"
+                        $"{VisaDisplay.StatusText(visa.Status)} / с {visa.ValidFrom:d} по {visa.ValidTo:d}"
                     );
                 }
             }
@@ -912,8 +928,6 @@ class Program
     /// <param name="args">Аргументы командной строки.</param>
     static void Main(string[] args)
     {
-        TestData.LoadPassports(_logic);
-
         HelloText();
         Step();
     }

@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace AIS.Core;
 
 public class Logic {
@@ -56,7 +58,13 @@ public class Logic {
         var passport = passports.FirstOrDefault(p => p.Id == id);
         if (passport != null)
         {
+            foreach (var visa in GetVisas(id))
+            {
+                if (visa.Id is int) DeleteVisa(id);
+            }
+
             passports.Remove(passport);
+
             return true;
         }
         return false;
