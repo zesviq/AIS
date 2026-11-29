@@ -6,7 +6,7 @@ using AIS.Core;
 /// <summary>
 /// Класс, описывающий Визы
 /// </summary>
-public class Visa
+public class Visa : IDomainObject
 {
     /// <summary>
     /// Уникальный идентификатор Визы
