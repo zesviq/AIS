@@ -2,6 +2,8 @@ using AIS.Core;
 using System.Collections.ObjectModel;
 using System.Windows;
 
+using AIS.DataAccessLayer;
+
 namespace AIS.Wpf;
 
 /// <summary>
@@ -15,7 +17,10 @@ public partial class MainWindow : Window
     /// Экземпляр бизнес-логики AIS.Core, выполняющий операции с паспортами.
     /// Используется один экземпляр на протяжении жизни главного окна.
     /// </summary>
-    private readonly Logic _logic = new();
+    private readonly Logic _logic = new(
+        new EntityRepository<Passport>(),
+        new EntityRepository<Visa>()
+    );
 
     /// <summary>
     /// Коллекция паспортов, отображаемая в таблице главного окна.

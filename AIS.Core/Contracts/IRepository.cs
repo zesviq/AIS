@@ -1,6 +1,6 @@
-namespace AIS.DataAccessLayer.Contracts;
+namespace AIS.Core.Contracts;
 
-public interface IRepository<T>
+public interface IRepository<T> where T : IDomainObject
 {
     void Add(T entity);
 

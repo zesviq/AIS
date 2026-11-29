@@ -1,20 +1,15 @@
 using System.Reflection;
 
 namespace AIS.Core;
+using AIS.Core.Contracts;
 
 public class Logic {
 
     /// <summary>
     /// Список паспортов, хранящийся в памяти. В будущем будет заменен на базу данных.
     /// </summary>
-    private List<Passport> passports = new List<Passport>();
-    private List<Visa> visas = new List<Visa>();
-
-    /// <summary>
-    /// Уникальный идентификатор для нового паспорта. В будущем будет заменен на автоинкремент в базе данных.
-    /// </summary>
-    private int nextPassportId = 0;
-    private int nextVisaId = 0;
+    private readonly IRepository<Passport> passportRepository;
+    private readonly IRepository<Visa> visaRepository;
 
     /// <summary>
     /// Возвращает список всех паспортов, хранящихся в памяти. В будущем будет заменен на запрос к базе данных.
@@ -22,7 +17,7 @@ public class Logic {
     /// <returns>Список паспортов</returns>
     public List<Passport> GetPassports()
     {
-        return passports;
+        return passportRepository.ReadAll().ToList();
     }
 
     /// <summary>
@@ -32,7 +27,7 @@ public class Logic {
     /// <returns>Экземпляр паспорта или null, если не найден</returns>
     public Passport? GetPassport(int id)
     {
-        return passports.Where(p => p.Id == id).FirstOrDefault();
+        return passportRepository.ReadById(id);
     }
 
     /// <summary>
@@ -42,9 +37,7 @@ public class Logic {
     /// <returns></returns>
     public Passport CreatePassport(Passport passport)
     {
-        passport.Id = nextPassportId;
-        passports.Add(passport);
-        nextPassportId++;
+        passportRepository.Add(passport);
         return passport;
     }
 
@@ -55,19 +48,19 @@ public class Logic {
     /// <returns></returns>
     public bool DeletePassport(int id)
     {
-        var passport = passports.FirstOrDefault(p => p.Id == id);
-        if (passport != null)
+        var passport = passportRepository.ReadById(id);
+
+        if (passport == null)
+            return false;
+
+        foreach (var visa in GetVisas(id))
         {
-            foreach (var visa in GetVisas(id))
-            {
-                if (visa.Id is int) DeleteVisa(id);
-            }
-
-            passports.Remove(passport);
-
-            return true;
+            visaRepository.Delete(visa);
         }
-        return false;
+
+        passportRepository.Delete(passport);
+
+        return true;
     }
 
     /// <summary>
@@ -78,13 +71,13 @@ public class Logic {
     /// <returns>Экземпляр паспорта из списка со своим ID в случае, если он существует. Иначе Null.</returns>
     public Passport? UpdatePassport(int id, Passport updatedPassport)
     {
-        var index = passports.FindIndex(p => p.Id == id);
+        var existingPassport = passportRepository.ReadById(id);
 
-        if (index == -1)
+        if (existingPassport == null)
             return null;
 
         updatedPassport.Id = id;
-        passports[index] = updatedPassport;
+        passportRepository.Update(updatedPassport);
 
         return updatedPassport;
     }
@@ -184,9 +177,9 @@ public class Logic {
     /// <returns>Словарь, где ключ - национальность, а значение - список паспортов с этой национальностью.</returns>
     public Dictionary<string, List<Passport>> GroupPassportsByNationality()
     {
-        return passports
-            .GroupBy(p => p.Nationality)
-            .ToDictionary(g => g.Key, g => g.ToList());
+        return passportRepository.ReadAll()
+            .GroupBy(passport => passport.Nationality)
+            .ToDictionary(group => group.Key, group => group.ToList());
     }
 
     // Работа с визами
@@ -198,9 +191,7 @@ public class Logic {
     /// <returns>Экземпляр визы с присвоенным ID</returns>
     public Visa CreateVisa(Visa visa)
     {
-        visa.Id = nextVisaId;
-        visas.Add(visa);
-        nextVisaId++;
+        visaRepository.Add(visa);
         return visa;
     }
 
@@ -211,13 +202,13 @@ public class Logic {
     /// <returns>true, если виза найдена и удалена; иначе false</returns>
     public bool DeleteVisa(int visa_id)
     {
-        var visa = visas.FirstOrDefault(v => v.Id == visa_id);
-        if (visa != null)
-        {
-            visas.Remove(visa);
-            return true;
-        }
-        return false;
+        var visa = visaRepository.ReadById(visa_id);
+
+        if (visa == null)
+            return false;
+
+        visaRepository.Delete(visa);
+        return true;
     }
 
     /// <summary>
@@ -228,13 +219,13 @@ public class Logic {
     /// <returns>Экземпляр визы из списка со своим ID в случае, если он существует. Иначе null.</returns>
     public Visa? UpdateVisa(int visa_id, Visa new_visa_state)
     {
-        var index = visas.FindIndex(v => v.Id == visa_id);
+        var existingVisa = visaRepository.ReadById(visa_id);
 
-        if (index == -1)
+        if (existingVisa == null)
             return null;
 
         new_visa_state.Id = visa_id;
-        visas[index] = new_visa_state;
+        visaRepository.Update(new_visa_state);
 
         return new_visa_state;
     }
@@ -246,7 +237,7 @@ public class Logic {
     /// <returns>Экземпляр визы или null, если не найден</returns>
     public Visa? GetVisa(int visa_id)
     {
-        return visas.FirstOrDefault(v => v.Id == visa_id);
+        return visaRepository.ReadById(visa_id);
     }
 
     /// <summary>
@@ -256,6 +247,16 @@ public class Logic {
     /// <returns>Список виз для данного паспорта</returns>
     public IReadOnlyList<Visa> GetVisas(int passport_id)
     {
-        return visas.Where(v => v.PassportId == passport_id).ToList();
+        return visaRepository.ReadAll()
+            .Where(visa => visa.PassportId == passport_id)
+            .ToList();
+    }
+
+    public Logic(
+        IRepository<Passport> passportRepository,
+        IRepository<Visa> visaRepository)
+    {
+        this.passportRepository = passportRepository;
+        this.visaRepository = visaRepository;
     }
 }

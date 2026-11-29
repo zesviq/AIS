@@ -1,5 +1,5 @@
 ﻿using AIS.Core;
-
+using AIS.DataAccessLayer;
 
 /// <summary>
 /// Основной класс консольного приложения для управления паспортами.
@@ -11,7 +11,15 @@ class Program
     /// <summary>
     /// Экземпляр класса Logic, отвечающий за обработку и хранение данных паспортов.
     /// </summary>
-    static readonly Logic _logic = new Logic();
+    static readonly Logic _logic = new Logic(
+        new EntityRepository<Passport>(),
+        new EntityRepository<Visa>()
+    );
+
+    // static readonly Logic _logic = new Logic(
+    //     new DapperRepository<Passport>(),
+    //     new DapperRepository<Visa>()
+    // );
 
     /// <summary>
     /// Максимальное количество паспортов, отображаемых на одной странице.

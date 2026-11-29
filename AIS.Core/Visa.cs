@@ -1,7 +1,5 @@
 using System.ComponentModel;
-using System.Data.Common;
-using AIS.Core;
-
+namespace AIS.Core;
 
 /// <summary>
 /// Класс, описывающий Визы
@@ -21,7 +19,7 @@ public class Visa : IDomainObject
     /// <summary>
     /// Код страны, в которую он может доехать.
     /// </summary>
-    public string Country { get; set; }
+    public string Country { get; set; } = string.Empty;
 
     /// <summary>
     /// Тип визы.
@@ -31,7 +29,7 @@ public class Visa : IDomainObject
     /// <summary>
     /// Номер самой визы
     /// </summary>
-    public string Number { get; set; }
+    public string Number { get; set; } = string.Empty;
 
     /// <summary>
     /// Дата выдачи визы
