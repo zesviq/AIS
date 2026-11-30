@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     /// </summary>
     private readonly Logic _logic = new(
         new EntityRepository<Passport>(),
-        new EntityRepository<Visa>()
+        new EFVisaRepository()
     );
 
     /// <summary>

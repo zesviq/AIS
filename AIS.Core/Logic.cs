@@ -9,7 +9,7 @@ public class Logic {
     /// Список паспортов, хранящийся в памяти. В будущем будет заменен на базу данных.
     /// </summary>
     private readonly IRepository<Passport> passportRepository;
-    private readonly IRepository<Visa> visaRepository;
+    private readonly IVisaRepository visaRepository;
 
     /// <summary>
     /// Возвращает список всех паспортов, хранящихся в памяти. В будущем будет заменен на запрос к базе данных.
@@ -247,14 +247,16 @@ public class Logic {
     /// <returns>Список виз для данного паспорта</returns>
     public IReadOnlyList<Visa> GetVisas(int passport_id)
     {
-        return visaRepository.ReadAll()
-            .Where(visa => visa.PassportId == passport_id)
-            .ToList();
+        return visaRepository.GetByPassportId(passport_id).ToList();
+
+        // return visaRepository.ReadAll()
+        //     .Where(visa => visa.PassportId == passport_id)
+        //     .ToList();
     }
 
     public Logic(
         IRepository<Passport> passportRepository,
-        IRepository<Visa> visaRepository)
+        IVisaRepository visaRepository)
     {
         this.passportRepository = passportRepository;
         this.visaRepository = visaRepository;

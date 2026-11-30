@@ -13,12 +13,12 @@ class Program
     /// </summary>
     static readonly Logic _logic = new Logic(
         new EntityRepository<Passport>(),
-        new EntityRepository<Visa>()
+        new EFVisaRepository()
     );
 
     // static readonly Logic _logic = new Logic(
     //     new DapperRepository<Passport>(),
-    //     new DapperRepository<Visa>()
+    //     new DapperVisaRepository()
     // );
 
     /// <summary>
