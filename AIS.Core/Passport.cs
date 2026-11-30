@@ -87,6 +87,11 @@ public class Passport : IDomainObject
     public DateTime DateOfBirth { get; set; }
 
     /// <summary>
+    /// Список виз, связанных с данным паспортом. Каждая виза содержит информацию о стране, типе визы, номере визы, датах действия и статусе.
+    /// </summary>
+    public ICollection<Visa> Visas { get; set; } = new List<Visa>();
+
+    /// <summary>
     /// Инициализирует новый экземпляр класса Passport с пустыми значениями для всех свойств.
     /// </summary>
     public Passport()

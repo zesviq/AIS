@@ -17,6 +17,11 @@ public class Visa : IDomainObject
     public int PassportId { get; set; }
 
     /// <summary>
+    /// Объект паспорта, к которому привязана виза.
+    /// </summary>
+    public Passport? Passport { get; set; }
+
+    /// <summary>
     /// Код страны, в которую он может доехать.
     /// </summary>
     public string Country { get; set; } = string.Empty;
