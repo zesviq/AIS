@@ -19,7 +19,6 @@
             <Button Content="Импорт MRZ" Click="ImportMrz_Click"/>
             <Button Content="Группировка по гражданству" Click="Group_Click"/>
             <Button Content="Обновить список" Click="Refresh_Click"/>
-            <Button Content="Добавить тестовые паспорта" Click="TestPassports_Click" Opacity="0.5"/>
         </StackPanel>
 
         <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom"
