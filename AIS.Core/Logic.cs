@@ -1,90 +1,81 @@
-using System.Reflection;
-
 namespace AIS.Core;
+using AIS.Core.Contracts;
 
-public class Logic {
+public class Logic : IDisposable {
 
     /// <summary>
-    /// Список паспортов, хранящийся в памяти. В будущем будет заменен на базу данных.
+    /// Единая точка доступа к репозиториям и сохранению изменений.
     /// </summary>
-    private List<Passport> passports = new List<Passport>();
-    private List<Visa> visas = new List<Visa>();
+    private readonly IUnitOfWork unitOfWork;
 
     /// <summary>
-    /// Уникальный идентификатор для нового паспорта. В будущем будет заменен на автоинкремент в базе данных.
-    /// </summary>
-    private int nextPassportId = 0;
-    private int nextVisaId = 0;
-
-    /// <summary>
-    /// Возвращает список всех паспортов, хранящихся в памяти. В будущем будет заменен на запрос к базе данных.
+    /// Возвращает список всех паспортов из базы данных.
     /// </summary>
     /// <returns>Список паспортов</returns>
     public List<Passport> GetPassports()
     {
-        return passports;
+        return unitOfWork.Passports.ReadAll().ToList();
     }
 
     /// <summary>
-    /// Возвращает паспорт по его уникальному идентификатору. В будущем будет заменен на запрос к базе данных.
+    /// Возвращает паспорт по его уникальному идентификатору.
     /// </summary>
     /// <param name="id">Уникальный идентификатор паспорта</param>
     /// <returns>Экземпляр паспорта или null, если не найден</returns>
     public Passport? GetPassport(int id)
     {
-        return passports.Where(p => p.Id == id).FirstOrDefault();
+        return unitOfWork.Passports.ReadById(id);
     }
 
     /// <summary>
-    /// Создает новый паспорт и добавляет его в список паспортов. ID паспорта будет присвоен автоматически.
+    /// Создает новый паспорт и сохраняет его через UnitOfWork. ID присваивается базой данных.
     /// </summary>
     /// <param name="passport">Экземпляр паспорта</param>
     /// <returns></returns>
     public Passport CreatePassport(Passport passport)
     {
-        passport.Id = nextPassportId;
-        passports.Add(passport);
-        nextPassportId++;
+        unitOfWork.Passports.Add(passport);
+        unitOfWork.SaveChanges();
         return passport;
     }
 
     /// <summary>
-    /// Удаляет паспорт из списка паспортов.
+    /// Удаляет паспорт и связанные с ним визы одной операцией UnitOfWork.
     /// </summary>
     /// <param name="id">Уникальный идентификатор паспорта</param>
     /// <returns></returns>
     public bool DeletePassport(int id)
     {
-        var passport = passports.FirstOrDefault(p => p.Id == id);
-        if (passport != null)
-        {
-            foreach (var visa in GetVisas(id))
-            {
-                if (visa.Id is int) DeleteVisa(id);
-            }
+        var passport = unitOfWork.Passports.ReadById(id);
 
-            passports.Remove(passport);
+        if (passport == null)
+            return false;
 
-            return true;
-        }
-        return false;
+        foreach (var visa in unitOfWork.Visas.GetByPassportId(id))
+            unitOfWork.Visas.Delete(visa);
+
+        unitOfWork.Passports.Delete(passport);
+        unitOfWork.SaveChanges();
+
+        return true;
     }
 
     /// <summary>
-    /// Обновляет паспорт в списке паспортов. Требует полностью нового объекта.
+    /// Обновляет паспорт в базе данных.
     /// </summary>
-    /// <param name="id">Уникальный идентификатор паспорта в списке паспортов (в будущем и БД)</param>
-    /// <param name="updatedPassport">Экземпляр паспорта, который будет вставлен заместо старого.</param>
+    /// <param name="id">Уникальный идентификатор паспорта в базе данных</param>
+    /// <param name="updatedPassport">Новые данные паспорта.</param>
     /// <returns>Экземпляр паспорта из списка со своим ID в случае, если он существует. Иначе Null.</returns>
     public Passport? UpdatePassport(int id, Passport updatedPassport)
     {
-        var index = passports.FindIndex(p => p.Id == id);
+        var existingPassport = unitOfWork.Passports.ReadById(id);
 
-        if (index == -1)
+        if (existingPassport == null)
             return null;
 
         updatedPassport.Id = id;
-        passports[index] = updatedPassport;
+        unitOfWork.Passports.Update(updatedPassport);
+        unitOfWork.SaveChanges();
 
         return updatedPassport;
     }
@@ -184,57 +175,58 @@ public class Logic {
     /// <returns>Словарь, где ключ - национальность, а значение - список паспортов с этой национальностью.</returns>
     public Dictionary<string, List<Passport>> GroupPassportsByNationality()
     {
-        return passports
-            .GroupBy(p => p.Nationality)
-            .ToDictionary(g => g.Key, g => g.ToList());
+        return unitOfWork.Passports.ReadAll()
+            .GroupBy(passport => passport.Nationality)
+            .ToDictionary(group => group.Key, group => group.ToList());
     }
 
     // Работа с визами
 
     /// <summary>
-    /// Создает новую визу и добавляет её в список. ID визы будет присвоен автоматически.
+    /// Создает новую визу и сохраняет её через UnitOfWork.
     /// </summary>
     /// <param name="visa">Экземпляр визы</param>
     /// <returns>Экземпляр визы с присвоенным ID</returns>
     public Visa CreateVisa(Visa visa)
     {
-        visa.Id = nextVisaId;
-        visas.Add(visa);
-        nextVisaId++;
+        unitOfWork.Visas.Add(visa);
+        unitOfWork.SaveChanges();
         return visa;
     }
 
     /// <summary>
-    /// Удаляет визу из списка по её уникальному идентификатору.
+    /// Удаляет визу из базы данных по её уникальному идентификатору.
     /// </summary>
     /// <param name="visa_id">Уникальный идентификатор визы</param>
     /// <returns>true, если виза найдена и удалена; иначе false</returns>
     public bool DeleteVisa(int visa_id)
     {
-        var visa = visas.FirstOrDefault(v => v.Id == visa_id);
-        if (visa != null)
-        {
-            visas.Remove(visa);
-            return true;
-        }
-        return false;
+        var visa = unitOfWork.Visas.ReadById(visa_id);
+
+        if (visa == null)
+            return false;
+
+        unitOfWork.Visas.Delete(visa);
+        unitOfWork.SaveChanges();
+        return true;
     }
 
     /// <summary>
-    /// Обновляет визу в списке. Требует полностью нового объекта.
+    /// Обновляет визу в базе данных.
     /// </summary>
     /// <param name="visa_id">Уникальный идентификатор визы</param>
     /// <param name="new_visa_state">Экземпляр визы, который будет вставлен заместо старого</param>
     /// <returns>Экземпляр визы из списка со своим ID в случае, если он существует. Иначе null.</returns>
     public Visa? UpdateVisa(int visa_id, Visa new_visa_state)
     {
-        var index = visas.FindIndex(v => v.Id == visa_id);
+        var existingVisa = unitOfWork.Visas.ReadById(visa_id);
 
-        if (index == -1)
+        if (existingVisa == null)
             return null;
 
         new_visa_state.Id = visa_id;
-        visas[index] = new_visa_state;
+        unitOfWork.Visas.Update(new_visa_state);
+        unitOfWork.SaveChanges();
 
         return new_visa_state;
     }
@@ -246,7 +238,7 @@ public class Logic {
     /// <returns>Экземпляр визы или null, если не найден</returns>
     public Visa? GetVisa(int visa_id)
     {
-        return visas.FirstOrDefault(v => v.Id == visa_id);
+        return unitOfWork.Visas.ReadById(visa_id);
     }
 
     /// <summary>
@@ -256,6 +248,13 @@ public class Logic {
     /// <returns>Список виз для данного паспорта</returns>
     public IReadOnlyList<Visa> GetVisas(int passport_id)
     {
-        return visas.Where(v => v.PassportId == passport_id).ToList();
+        return unitOfWork.Visas.GetByPassportId(passport_id).ToList();
     }
+
+    public Logic(IUnitOfWork unitOfWork)
+    {
+        this.unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
+    }
+
+    public void Dispose() => unitOfWork.Dispose();
 }

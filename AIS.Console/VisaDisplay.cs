@@ -1,3 +1,5 @@
+using AIS.Core;
+
 /// <summary>
 /// Статические словари для читаемого отображения типов и статусов виз.
 /// Аналог DocumentTypes.DocumentTypesToText, но без рефлексии.

@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AIS.DataAccessLayer\AIS.DataAccessLayer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\tickets-plane.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>

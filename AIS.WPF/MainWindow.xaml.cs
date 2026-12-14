@@ -2,6 +2,8 @@ using AIS.Core;
 using System.Collections.ObjectModel;
 using System.Windows;
 
+using AIS.DataAccessLayer;
+
 namespace AIS.Wpf;
 
 /// <summary>
@@ -15,7 +17,7 @@ public partial class MainWindow : Window
     /// Экземпляр бизнес-логики AIS.Core, выполняющий операции с паспортами.
     /// Используется один экземпляр на протяжении жизни главного окна.
     /// </summary>
-    private readonly Logic _logic = new();
+    private readonly Logic _logic = new(new UnitOfWork());
 
     /// <summary>
     /// Коллекция паспортов, отображаемая в таблице главного окна.
@@ -31,6 +33,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = this;
+        Closed += (_, _) => _logic.Dispose();
         RefreshPassports();
     }
 
@@ -182,14 +185,4 @@ public partial class MainWindow : Window
     /// и снова показывает полный список паспортов.
     /// </summary>
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshPassports();
- 
-    /// <summary>
-    /// Добавляет тестовые данные паспортов.
-    /// </summary>
-    private void TestPassports_Click(object sender, RoutedEventArgs e)
-    {
-        TestData.LoadPassports(_logic);
-        TestData.LoadVisasForTestPassports(_logic);
-        RefreshPassports();
-    }
 }   
