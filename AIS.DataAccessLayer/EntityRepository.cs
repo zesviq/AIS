@@ -4,101 +4,70 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AIS.DataAccessLayer;
 
+/// <summary>
+/// Базовый EF Core репозиторий. Контекст передаётся извне, поэтому все репозитории
+/// одного UnitOfWork работают с одной сессией и сохраняются совместно.
+/// </summary>
 public class EntityRepository<T> : IRepository<T>
     where T : class, IDomainObject
 {
+    protected readonly DBContext Context;
 
-    /// <summary>
-    /// Инициализирует новый экземпляр репозитория, обеспечивая создание базы данных при первом использовании.
-    /// </summary>
-    public EntityRepository()
+    public EntityRepository(DBContext context)
     {
-        using var context = new DBContext();
-        context.Database.EnsureCreated();
+        Context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    /// <summary>
-    /// Добавляет новую сущность в базу данных и присваивает ей уникальный идентификатор.
-    /// </summary>
-    /// <param name="entity"></param>
+    /// <summary>Добавляет сущность в общий контекст. Фиксация выполняется в UnitOfWork.</summary>
     public void Add(T entity)
     {
-        using var context = new DBContext();
-
-        context.Set<T>().Add(entity);
-        context.SaveChanges();
+        ArgumentNullException.ThrowIfNull(entity);
+        Context.Set<T>().Add(entity);
     }
 
-    /// <summary>
-    /// Удаляет сущность из базы данных по ее уникальному идентификатору.
-    /// </summary>
-    /// <param name="entity"></param>
+    /// <summary>Помечает сущность для удаления в общем контексте.</summary>
     public void Delete(T entity)
     {
-        using var context = new DBContext();
-
-        var existing = context.Set<T>()
-            .FirstOrDefault(item => item.Id == entity.Id);
-
-        if (existing == null)
-            return;
-
-        context.Set<T>().Remove(existing);
-        context.SaveChanges();
+        ArgumentNullException.ThrowIfNull(entity);
+        Context.Set<T>().Remove(entity);
     }
 
-    /// <summary>
-    /// Возвращает все сущности из базы данных.
-    /// </summary>
-    /// <returns></returns>
+    /// <summary>Возвращает все сущности без отслеживания изменений.</summary>
     public IEnumerable<T> ReadAll()
     {
-        using var context = new DBContext();
-
-        return context.Set<T>()
+        return Context.Set<T>()
             .AsNoTracking()
             .ToList();
     }
 
-    /// <summary>
-    /// Возвращает сущность по её уникальному идентификатору.
-    /// </summary>
-    /// <param name="id"></param>
-    /// <returns></returns>
+    /// <summary>Возвращает сущность по идентификатору без отслеживания изменений.</summary>
     public T? ReadById(int id)
     {
-        using var context = new DBContext();
-
-        return context.Set<T>()
+        return Context.Set<T>()
             .AsNoTracking()
             .FirstOrDefault(item => item.Id == id);
     }
 
-    /// <summary>
-    /// Обновляет сущность в базе данных. Требует полностью нового объекта.
-    /// </summary>
-    /// <param name="entity"></param>
+    /// <summary>Помечает сущность для обновления; фиксация выполняется в UnitOfWork.</summary>
     public void Update(T entity)
     {
-        using var context = new DBContext();
-
-        context.Set<T>().Update(entity);
-        context.SaveChanges();
+        ArgumentNullException.ThrowIfNull(entity);
+        Context.Set<T>().Update(entity);
     }
 }
 
-/// <summary>
-/// Репозиторий для работы с визами, использующий Entity Framework.
-/// </summary>
+/// <summary>Репозиторий виз, использующий тот же контекст, что и остальные репозитории UnitOfWork.</summary>
 public class EFVisaRepository : EntityRepository<Visa>, IVisaRepository
 {
+    public EFVisaRepository(DBContext context) : base(context)
+    {
+    }
+
     public IEnumerable<Visa> GetByPassportId(int passportId)
     {
-        using var context = new DBContext();
-
-        return context.Set<Visa>()
+        return Context.Set<Visa>()
             .AsNoTracking()
-            .Where(v => v.PassportId == passportId)
+            .Where(visa => visa.PassportId == passportId)
             .ToList();
     }
 }

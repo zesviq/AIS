@@ -1,4 +1,4 @@
-﻿using AIS.Core;
+using AIS.Core;
 using AIS.DataAccessLayer;
 
 /// <summary>
@@ -11,15 +11,8 @@ class Program
     /// <summary>
     /// Экземпляр класса Logic, отвечающий за обработку и хранение данных паспортов.
     /// </summary>
-    static readonly Logic _logic = new Logic(
-        new EntityRepository<Passport>(),
-        new EFVisaRepository()
-    );
+    static readonly Logic _logic = new Logic(new UnitOfWork());
 
-    // static readonly Logic _logic = new Logic(
-    //     new DapperRepository<Passport>(),
-    //     new DapperVisaRepository()
-    // );
 
     /// <summary>
     /// Максимальное количество паспортов, отображаемых на одной странице.
@@ -40,8 +33,7 @@ class Program
             4. Изменить паспорт по ID
             5. Группировка по гражданству
             6. Удалить паспорт по ID
-            7. Добавить тестовые паспорта
-            8. Выйти
+            7. Выйти
             """);
     }
 
@@ -620,10 +612,6 @@ class Program
                     break;
 
                 case "7":
-                    LoadTestPassports();
-                    break;
-
-                case "8":
                     Console.WriteLine("Завершение программы.");
                     return;
 
@@ -632,17 +620,6 @@ class Program
                     break;
             }
         }
-    }
-
-
-    /// <summary>
-    /// Добавляет тестовые данные в программу
-    /// </summary>
-    static void LoadTestPassports()
-    {
-        TestData.LoadPassports(_logic);
-        TestData.LoadVisasForTestPassports(_logic);
-        Console.WriteLine("Готово.");
     }
 
     // Работа с визами
@@ -936,7 +913,14 @@ class Program
     /// <param name="args">Аргументы командной строки.</param>
     static void Main(string[] args)
     {
-        HelloText();
-        Step();
+        try
+        {
+            HelloText();
+            Step();
+        }
+        finally
+        {
+            _logic.Dispose();
+        }
     }
 }
