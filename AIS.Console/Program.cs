@@ -1,5 +1,7 @@
 using AIS.Core;
 using AIS.DataAccessLayer;
+using AIS.Core.Contracts;
+using Microsoft.Extensions.DependencyInjection;
 
 /// <summary>
 /// Основной класс консольного приложения для управления паспортами.
@@ -9,9 +11,9 @@ using AIS.DataAccessLayer;
 class Program
 {
     /// <summary>
-    /// Экземпляр класса Logic, отвечающий за обработку и хранение данных паспортов.
+    /// Экземпляр класса BusinessLogic, отвечающий за обработку и хранение данных паспортов.
     /// </summary>
-    static readonly Logic _logic = new Logic(new UnitOfWork());
+    static BusinessLogic _logic = null!;
 
 
     /// <summary>
@@ -348,7 +350,7 @@ class Program
 
     /// <summary>
     /// Создаёт новый паспорт на основании данных, введённых пользователем вручную,
-    /// и добавляет его в систему через Logic.
+    /// и добавляет его в систему через BusinessLogic.
     /// </summary>
     static void CreatePassport()
     {
@@ -384,7 +386,7 @@ class Program
 
     /// <summary>
     /// Создаёт паспорт на основании двух строк MRZ формата TD3.
-    /// Выполняет разбор данных и проверку контрольных цифр через Logic.
+    /// Выполняет разбор данных и проверку контрольных цифр через MrzParser.
     /// Перед сохранением предоставляет пользователю возможность проверить
     /// распознанные данные и подтвердить создание паспорта.
     /// </summary>
@@ -397,7 +399,7 @@ class Program
 
         try
         {
-            Passport passport = Logic.ParseMRZ_TD3(mrz1, mrz2);
+            Passport passport = MrzParser.ParseMRZ_TD3(mrz1, mrz2);
 
             Console.WriteLine("\nРаспознанные данные:");
 
@@ -477,7 +479,7 @@ class Program
 
     /// <summary>
     /// Изменяет существующий паспорт по его идентификатору.
-    /// Получает новые данные и передаёт обновлённый объект в Logic.
+    /// Получает новые данные и передаёт обновлённый объект в BusinessLogic.
     /// </summary>
     /// <param name="selected_item">Идентификатор изменяемого паспорта.</param>
     static void ModifyPassport(int selected_item)
@@ -915,12 +917,17 @@ class Program
     {
         try
         {
+            BusinessLogicContainer.Build(services =>
+                services.AddSingleton<IUnitOfWork, UnitOfWork>());
+
+            _logic = BusinessLogicContainer.GetRequiredService<BusinessLogic>();
+
             HelloText();
             Step();
         }
         finally
         {
-            _logic.Dispose();
+            BusinessLogicContainer.Dispose();
         }
     }
 }

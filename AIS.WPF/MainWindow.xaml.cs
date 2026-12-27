@@ -2,7 +2,7 @@ using AIS.Core;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-using AIS.DataAccessLayer;
+using AIS.DataAccessLayer;\nusing AIS.Core.Contracts;\nusing Microsoft.Extensions.DependencyInjection;
 
 namespace AIS.Wpf;
 
@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     /// Экземпляр бизнес-логики AIS.Core, выполняющий операции с паспортами.
     /// Используется один экземпляр на протяжении жизни главного окна.
     /// </summary>
-    private readonly Logic _logic = new(new UnitOfWork());
+    private readonly BusinessLogic _logic;
 
     /// <summary>
     /// Коллекция паспортов, отображаемая в таблице главного окна.
@@ -32,8 +32,16 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // View знает только абстракцию IUnitOfWork, а создание BusinessLogic
+        // и внедрение зависимости выполняются DI-контейнером бизнес-слоя.
+        BusinessLogicContainer.Build(services =>
+            services.AddSingleton<IUnitOfWork, UnitOfWork>());
+
+        _logic = BusinessLogicContainer.GetRequiredService<BusinessLogic>();
+
         DataContext = this;
-        Closed += (_, _) => _logic.Dispose();
+        Closed += (_, _) => BusinessLogicContainer.Dispose();
         RefreshPassports();
     }
 
@@ -44,7 +52,7 @@ public partial class MainWindow : Window
     private Passport? SelectedPassport => PassportsGrid.SelectedItem as Passport;
 
     /// <summary>
-    /// Повторно загружает паспорта из Logic в коллекцию интерфейса
+    /// Повторно загружает паспорта из BusinessLogic в коллекцию интерфейса
     /// и обновляет строку состояния.
     /// </summary>
     private void RefreshPassports()
@@ -58,7 +66,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Открывает форму создания паспорта. Если пользователь сохраняет форму,
-    /// добавляет полученный объект через Logic и обновляет таблицу.
+    /// добавляет полученный объект через BusinessLogic и обновляет таблицу.
     /// </summary>
     private void Create_Click(object sender, RoutedEventArgs e)
     {
@@ -74,7 +82,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Открывает форму редактирования выбранного паспорта.
-    /// При подтверждении заменяет данные паспорта через Logic.
+    /// При подтверждении заменяет данные паспорта через BusinessLogic.
     /// </summary>
     private void Edit_Click(object sender, RoutedEventArgs e)
     {
@@ -122,7 +130,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Запрашивает подтверждение пользователя и удаляет выбранный паспорт
-    /// по его идентификатору через Logic.
+    /// по его идентификатору через BusinessLogic.
     /// </summary>
     private void Delete_Click(object sender, RoutedEventArgs e)
     {
@@ -147,7 +155,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Открывает диалог ввода двух строк MRZ формата TD3,
-    /// разбирает их методом Logic.ParseMRZ_TD3 и добавляет полученный паспорт.
+    /// разбирает их методом MrzParser.ParseMRZ_TD3 и добавляет полученный паспорт.
     /// Показывает сообщение, если разбор MRZ завершается ошибкой.
     /// </summary>
     private void ImportMrz_Click(object sender, RoutedEventArgs e)
@@ -158,7 +166,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var passport = Logic.ParseMRZ_TD3(dialog.MrzLine1, dialog.MrzLine2);
+            var passport = MrzParser.ParseMRZ_TD3(dialog.MrzLine1, dialog.MrzLine2);
             _logic.CreatePassport(passport);
             RefreshPassports();
             MessageBox.Show("Паспорт успешно распознан и добавлен.",
