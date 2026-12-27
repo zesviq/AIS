@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <None Remove="Assets\tickets-plane.png" />
@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AIS.Core\AIS.Core.csproj" />
+    <ProjectReference Include="..\AIS.Shared\AIS.Shared.csproj" />
+    <ProjectReference Include="..\AIS.Presenter\AIS.Presenter.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,196 +1,105 @@
 using AIS.Core;
+using AIS.Core.DTO;
+using AIS.Shared;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-using AIS.DataAccessLayer;\nusing AIS.Core.Contracts;\nusing Microsoft.Extensions.DependencyInjection;
-
 namespace AIS.Wpf;
 
-/// <summary>
-/// Главное окно приложения для просмотра и управления паспортами.
-/// Предоставляет операции создания, редактирования, удаления,
-/// импорта из MRZ и группировки паспортов по гражданству.
-/// </summary>
-public partial class MainWindow : Window
+/// <summary>WPF-представление. Содержит только отображение и генерацию событий.</summary>
+public partial class MainWindow : Window, IView
 {
-    /// <summary>
-    /// Экземпляр бизнес-логики AIS.Core, выполняющий операции с паспортами.
-    /// Используется один экземпляр на протяжении жизни главного окна.
-    /// </summary>
-    private readonly BusinessLogic _logic;
+    public ObservableCollection<PassportDto> Passports { get; } = new();
+    public int? SelectedPassportId => (PassportsGrid.SelectedItem as PassportDto)?.Id;
 
-    /// <summary>
-    /// Коллекция паспортов, отображаемая в таблице главного окна.
-    /// ObservableCollection уведомляет интерфейс об изменениях коллекции.
-    /// </summary>
-    public ObservableCollection<Passport> Passports { get; } = new();
+    public event EventHandler? CreatePassportRequested;
+    public event EventHandler? EditPassportRequested;
+    public event EventHandler? DeletePassportRequested;
+    public event EventHandler? ImportMrzRequested;
+    public event EventHandler? GroupPassportsRequested;
+    public event EventHandler? RefreshRequested;
 
-    /// <summary>
-    /// Инициализирует главное окно, устанавливает контекст данных
-    /// и загружает список паспортов из бизнес-логики.
-    /// </summary>
+    private EventHandler? _viewLoaded;
+    event EventHandler? IView.Loaded
+    {
+        add { _viewLoaded += value; Loaded += Window_Loaded; }
+        remove { _viewLoaded -= value; Loaded -= Window_Loaded; }
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e) =>
+        _viewLoaded?.Invoke(this, EventArgs.Empty);
+
     public MainWindow()
     {
         InitializeComponent();
-
-        // View знает только абстракцию IUnitOfWork, а создание BusinessLogic
-        // и внедрение зависимости выполняются DI-контейнером бизнес-слоя.
-        BusinessLogicContainer.Build(services =>
-            services.AddSingleton<IUnitOfWork, UnitOfWork>());
-
-        _logic = BusinessLogicContainer.GetRequiredService<BusinessLogic>();
-
         DataContext = this;
-        Closed += (_, _) => BusinessLogicContainer.Dispose();
-        RefreshPassports();
     }
 
-    /// <summary>
-    /// Возвращает выбранный в таблице паспорт или null,
-    /// если пользователь не выбрал строку.
-    /// </summary>
-    private Passport? SelectedPassport => PassportsGrid.SelectedItem as Passport;
-
-    /// <summary>
-    /// Повторно загружает паспорта из BusinessLogic в коллекцию интерфейса
-    /// и обновляет строку состояния.
-    /// </summary>
-    private void RefreshPassports()
+    public void DisplayPassports(IReadOnlyList<PassportDto> passports)
     {
         Passports.Clear();
-        foreach (var passport in _logic.GetPassports())
+        foreach (var passport in passports)
             Passports.Add(passport);
 
         StatusText.Text = $"Всего паспортов: {Passports.Count}";
     }
 
-    /// <summary>
-    /// Открывает форму создания паспорта. Если пользователь сохраняет форму,
-    /// добавляет полученный объект через BusinessLogic и обновляет таблицу.
-    /// </summary>
-    private void Create_Click(object sender, RoutedEventArgs e)
+    public PassportEditorResult? ShowPassportEditor(
+        PassportDto? passport, IReadOnlyList<VisaDto> visas)
     {
-        var editor = new PassportWindow { Owner = this };
-        if (editor.ShowDialog() == true && editor.ResultPassport is not null)
+        var domainPassport = passport is null ? null : ApplicationModel.ToEntity(passport);
+        var domainVisas = visas.Select(ApplicationModel.ToEntity).ToList();
+        var editor = new PassportWindow(domainPassport, domainVisas) { Owner = this };
+
+        if (editor.ShowDialog() != true || editor.ResultPassport is null)
+            return null;
+
+        return new PassportEditorResult
         {
-            var created = _logic.CreatePassport(editor.ResultPassport);
-            if (created.Id is int passportId)
-                SaveVisas(passportId, [], editor.ResultVisas);
-            RefreshPassports();
-        }
+            Passport = ApplicationModel.ToDto(editor.ResultPassport),
+            Visas = editor.ResultVisas.Select(ApplicationModel.ToDto).ToList()
+        };
     }
 
-    /// <summary>
-    /// Открывает форму редактирования выбранного паспорта.
-    /// При подтверждении заменяет данные паспорта через BusinessLogic.
-    /// </summary>
-    private void Edit_Click(object sender, RoutedEventArgs e)
-    {
-        var selected = SelectedPassport;
-        if (selected?.Id is not int id)
-        {
-            MessageBox.Show("Сначала выберите паспорт.", "Нет выбора",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        var currentVisas = _logic.GetVisas(id);
-        var editor = new PassportWindow(selected, currentVisas) { Owner = this };
-        if (editor.ShowDialog() == true && editor.ResultPassport is not null)
-        {
-            _logic.UpdatePassport(id, editor.ResultPassport);
-            SaveVisas(id, currentVisas, editor.ResultVisas);
-            RefreshPassports();
-        }
-    }
-
-
-    /// <summary>
-    /// Синхронизирует визы паспорта с результатом формы редактирования:
-    /// добавляет новые, обновляет существующие и удаляет убранные из списка.
-    /// </summary>
-    private void SaveVisas(int passportId, IEnumerable<Visa> original, IEnumerable<Visa> edited)
-    {
-        var originalList = original.ToList();
-        var editedList = edited.ToList();
-        var editedIds = editedList.Where(v => v.Id.HasValue).Select(v => v.Id!.Value).ToHashSet();
-
-        foreach (var removed in originalList.Where(v => v.Id.HasValue && !editedIds.Contains(v.Id.Value)))
-            _logic.DeleteVisa(removed.Id!.Value);
-
-        foreach (var visa in editedList)
-        {
-            visa.PassportId = passportId;
-            if (visa.Id is int visaId)
-                _logic.UpdateVisa(visaId, visa);
-            else
-                _logic.CreateVisa(visa);
-        }
-    }
-
-    /// <summary>
-    /// Запрашивает подтверждение пользователя и удаляет выбранный паспорт
-    /// по его идентификатору через BusinessLogic.
-    /// </summary>
-    private void Delete_Click(object sender, RoutedEventArgs e)
-    {
-        var selected = SelectedPassport;
-        if (selected?.Id is not int id)
-        {
-            MessageBox.Show("Сначала выберите паспорт.", "Нет выбора",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        var answer = MessageBox.Show(
-            $"Удалить паспорт № {selected.PassportNumber}?",
-            "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-        if (answer == MessageBoxResult.Yes)
-        {
-            _logic.DeletePassport(id);
-            RefreshPassports();
-        }
-    }
-
-    /// <summary>
-    /// Открывает диалог ввода двух строк MRZ формата TD3,
-    /// разбирает их методом MrzParser.ParseMRZ_TD3 и добавляет полученный паспорт.
-    /// Показывает сообщение, если разбор MRZ завершается ошибкой.
-    /// </summary>
-    private void ImportMrz_Click(object sender, RoutedEventArgs e)
+    public (string FirstLine, string SecondLine)? ShowMrzDialog()
     {
         var dialog = new MRZDialog { Owner = this };
-        if (dialog.ShowDialog() != true)
-            return;
-
-        try
-        {
-            var passport = MrzParser.ParseMRZ_TD3(dialog.MrzLine1, dialog.MrzLine2);
-            _logic.CreatePassport(passport);
-            RefreshPassports();
-            MessageBox.Show("Паспорт успешно распознан и добавлен.",
-                "Импорт MRZ", MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Не удалось распознать MRZ:\n{ex.Message}",
-                "Ошибка MRZ", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        return dialog.ShowDialog() == true
+            ? (dialog.MrzLine1, dialog.MrzLine2)
+            : null;
     }
 
-    /// <summary>
-    /// Открывает отдельное окно со всеми паспортами, сгруппированными по гражданству.
-    /// </summary>
-    private void Group_Click(object sender, RoutedEventArgs e)
+    public bool ConfirmPassportDeletion(PassportDto passport) =>
+        MessageBox.Show($"Удалить паспорт № {passport.PassportNumber}?",
+            "Подтверждение удаления", MessageBoxButton.YesNo,
+            MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+    public void DisplayGroups(IReadOnlyDictionary<string, IReadOnlyList<PassportDto>> groups)
     {
-        var window = new GroupingWindow(_logic.GetPassports()) { Owner = this };
-        window.ShowDialog();
+        var passports = groups.Values.SelectMany(items => items)
+            .Select(ApplicationModel.ToEntity).ToList();
+        new GroupingWindow(passports) { Owner = this }.ShowDialog();
     }
 
-    /// <summary>
-    /// Сбрасывает возможное представление с результатами группировки
-    /// и снова показывает полный список паспортов.
-    /// </summary>
-    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshPassports();
-}   
+    public void ShowMessage(string message, string title, bool isError = false) =>
+        MessageBox.Show(message, title, MessageBoxButton.OK,
+            isError ? MessageBoxImage.Error : MessageBoxImage.Information);
+
+    private void Create_Click(object sender, RoutedEventArgs e) =>
+        CreatePassportRequested?.Invoke(this, EventArgs.Empty);
+
+    private void Edit_Click(object sender, RoutedEventArgs e) =>
+        EditPassportRequested?.Invoke(this, EventArgs.Empty);
+
+    private void Delete_Click(object sender, RoutedEventArgs e) =>
+        DeletePassportRequested?.Invoke(this, EventArgs.Empty);
+
+    private void ImportMrz_Click(object sender, RoutedEventArgs e) =>
+        ImportMrzRequested?.Invoke(this, EventArgs.Empty);
+
+    private void Group_Click(object sender, RoutedEventArgs e) =>
+        GroupPassportsRequested?.Invoke(this, EventArgs.Empty);
+
+    private void Refresh_Click(object sender, RoutedEventArgs e) =>
+        RefreshRequested?.Invoke(this, EventArgs.Empty);
+}
