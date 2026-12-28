@@ -6,6 +6,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\AIS.Core\AIS.Core.csproj" />
-    <ProjectReference Include="..\AIS.Shared\AIS.Shared.csproj" />
   </ItemGroup>
 </Project>

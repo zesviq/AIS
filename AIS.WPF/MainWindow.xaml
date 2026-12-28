@@ -1,33 +1,29 @@
-<!--
-    Разметка главного окна AIS.Wpf.
-    Содержит панель команд, таблицу паспортов и строку состояния.
-    Обработчики кнопок определены в MainWindow.xaml.cs.
--->
-<Window x:Class="AIS.Wpf.MainWindow"
-        
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="AIS: Управление паспортами и визами" Height="650" Width="1100"
-        MinHeight="500" MinWidth="850" WindowStartupLocation="CenterScreen"
-        Icon="/AIS.WPF;component/Assets/tickets-plane.png">
-
+<local:View x:Class="AIS.Wpf.MainWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:local="clr-namespace:AIS.Wpf"
+            Title="AIS: Управление паспортами и визами"
+            Height="650" Width="1100" MinHeight="500" MinWidth="850"
+            WindowStartupLocation="CenterScreen"
+            Icon="/AIS.WPF;component/Assets/tickets-plane.png">
     <DockPanel Margin="12">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
-            <Button Content="Создать паспорт" Click="Create_Click"/>
-            <Button Content="Редактировать" Click="Edit_Click"/>
-            <Button Content="Удалить" Click="Delete_Click"/>
-            <Button Content="Импорт MRZ" Click="ImportMrz_Click"/>
-            <Button Content="Группировка по гражданству" Click="Group_Click"/>
-            <Button Content="Обновить список" Click="Refresh_Click"/>
+            <Button Content="Создать паспорт" Command="{Binding CreatePassportCommand}"/>
+            <Button Content="Редактировать" Command="{Binding EditPassportCommand}"/>
+            <Button Content="Удалить" Command="{Binding DeletePassportCommand}"/>
+            <Button Content="Импорт MRZ" Command="{Binding ImportMrzCommand}"/>
+            <Button Content="Группировка по гражданству" Command="{Binding GroupPassportsCommand}"/>
+            <Button Content="Обновить список" Command="{Binding RefreshCommand}"/>
         </StackPanel>
 
-        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom"
-                   Margin="4,10,4,0" Foreground="Gray"/>
+        <TextBlock DockPanel.Dock="Bottom" Margin="4,10,4,0"
+                   Foreground="Gray" Text="{Binding StatusText}"/>
 
-        <DataGrid x:Name="PassportsGrid" AutoGenerateColumns="False"
-                  IsReadOnly="True" SelectionMode="Single"
-                  SelectionUnit="FullRow" CanUserAddRows="False"
-                  ItemsSource="{Binding Passports}">
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  CanUserAddRows="False"
+                  ItemsSource="{Binding Passports}"
+                  SelectedItem="{Binding SelectedPassport, Mode=TwoWay}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="55"/>
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Surname}" Width="*"/>
@@ -41,4 +37,4 @@
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>
-</Window>
+</local:View>
